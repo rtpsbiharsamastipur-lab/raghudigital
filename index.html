@@ -1634,6 +1634,9 @@
         setSafeLocalData("raghu_active_user", activeUser);
         openDashboardPanel();
         showRetailerWarningModal();
+        if (!userObj.name || !String(userObj.name).trim() || !userObj.email || !String(userObj.email).trim()) {
+          setTimeout(function(){ promptRetailerProfileUpdate(u, userObj); }, 250);
+        }
         return;
       }
 
@@ -1660,7 +1663,10 @@
             activeUser = { role: 'retailer', id: u, name: data.name, mobile: u, wallet: Number(data.wallet || 0) };
             setSafeLocalData("raghu_active_user", activeUser);
             openDashboardPanel();
-        showRetailerWarningModal();
+            showRetailerWarningModal();
+            if (!data.name || !String(data.name).trim() || !data.email || !String(data.email).trim()) {
+              setTimeout(function(){ promptRetailerProfileUpdate(u, data); }, 250);
+            }
           } else {
             alert('Galat Password! Sahi password dalein.');
           }
@@ -1670,6 +1676,45 @@
           btn.disabled = false;
           alert('Network issue! Kripya dobara koshish karein.');
         });
+    }
+
+    async function promptRetailerProfileUpdate(mobile, record) {
+      if (!activeUser || activeUser.role !== 'retailer' || activeUser.id !== mobile) return;
+      record = record || {};
+      var missingName = !record.name || !String(record.name).trim();
+      var missingEmail = !record.email || !String(record.email).trim();
+      if (!missingName && !missingEmail) return;
+      alert('⚠️ Aapke Retailer ID mein naam / email adhura hai. Kripya abhi update karein, taaki Admin aapki pahchan kar sake.');
+      var updated = {};
+      if (missingName) {
+        var name = prompt('Apna poora naam (Full Name) likhein:');
+        if (name === null) { alert('Naam aur Email update karna zaroori hai. Agli baar login par reminder milega.'); return; }
+        name = String(name).trim();
+        if (name.length < 2) { alert('Valid poora naam likhein.'); return; }
+        updated.name = name;
+      }
+      if (missingEmail) {
+        var email = prompt('Apna active Email ID likhein:');
+        if (email === null) { alert('Email update karna zaroori hai. Agli baar login par reminder milega.'); return; }
+        email = String(email).trim().toLowerCase();
+        if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) { alert('Valid Email ID likhein.'); return; }
+        updated.email = email;
+      }
+      try {
+        var response = await fetch(FIREBASE_URL + '/retailers/' + encodeURIComponent(mobile) + '.json', {
+          method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify(updated)
+        });
+        if (!response.ok) throw new Error('Firebase update failed');
+        Object.keys(updated).forEach(function(k){ record[k]=updated[k]; });
+        activeUser.name = record.name || activeUser.name;
+        setSafeLocalData('raghu_active_user', activeUser);
+        var all = getSafeLocalData('all_portal_retailers') || {};
+        all[mobile] = record; setSafeLocalData('all_portal_retailers', all);
+        setSafeLocalData('user_' + mobile, record);
+        alert('✅ Aapka naam aur Email ID update ho gaya. Dhanyavaad!');
+      } catch (err) {
+        alert('Profile update nahi hua. Kripya Admin se sampark karein.');
+      }
     }
 
     function handleRegistrationAction() {
@@ -2476,9 +2521,9 @@
             var ret = dict[key] || {};
             var tr = document.createElement('tr');
             tr.innerHTML = 
-              '<td><strong>' + (ret.name || 'N/A') + '</strong></td>' +
+              '<td><strong>' + (ret.name || '<span style="color:#dc2626;">⚠️ NAME UPDATE REQUIRED</span>') + '</strong></td>' +
               '<td>' + key + '</td>' +
-              '<td>' + (ret.email || '<span style="color:#b45309;">Not added</span>') + '</td>' +
+              '<td>' + (ret.email || '<span style="color:#dc2626;font-weight:800;">⚠️ EMAIL UPDATE REQUIRED</span>') + '</td>' +
               '<td>' + (ret.date || '-') + '</td>' +
               '<td><strong style="color: #059669; font-size:14px;">₹' + Number(ret.wallet || 0).toFixed(2) + '</strong></td>' +
               '<td>' +
