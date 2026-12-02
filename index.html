@@ -1697,7 +1697,7 @@
         var email = prompt('Apna active Email ID likhein:');
         if (email === null) { alert('Email update karna zaroori hai. Agli baar login par reminder milega.'); return; }
         email = String(email).trim().toLowerCase();
-        if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) { alert('Valid Email ID likhein.'); return; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { alert('Valid Email ID likhein.'); return; }
         updated.email = email;
       }
       try {
