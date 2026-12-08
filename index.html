@@ -1144,6 +1144,20 @@
         ]
       },
       {
+        id: "manual_pan_card",
+        name: "MANUAL PAN CARD",
+        charge: 30,
+        note: "Manual PAN Card service: PAN number, applicant details, photo aur signature sahi upload karein.",
+        fields: [
+          { name: "PAN_NO", label: "PAN Number", type: "text", required: true },
+          { name: "NAME", label: "Applicant Name", type: "text", required: true },
+          { name: "FATHER_NAME", label: "Father Name", type: "text", required: true },
+          { name: "DOB", label: "Date of Birth (DOB)", type: "date", required: true },
+          { name: "PHOTO_UPLOAD", label: "Photo Upload (JPG/JPEG)", type: "file", required: true, accept: ".jpg,.jpeg,image/jpeg" },
+          { name: "SIGNATURE_UPLOAD", label: "Signature Upload (JPG/JPEG)", type: "file", required: true, accept: ".jpg,.jpeg,image/jpeg" }
+        ]
+      },
+      {
         id: "eid_to_aadhaar_find",
         name: "GENERATE EID NUMBER TO AADHAAR FIND - INSTANT",
         charge: 100,
