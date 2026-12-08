@@ -432,6 +432,71 @@
       text-align: center; box-shadow: 0 4px 12px rgba(234,88,12,.14);
     }
     .pan-apply-hindi-notice .pan-notice-title { display:block;color:#7e22ce;font-size:19px;font-weight:900;margin-bottom:3px; }
+
+    /* Fresh green theme for login and registration screens */
+    body:has(#loginBox:not([style*="display: none"])),
+    body:has(#regBox:not([style*="display: none"])) {
+      background:
+        radial-gradient(ellipse at 8% 12%, rgba(134,239,172,.75), transparent 38%),
+        radial-gradient(ellipse at 92% 18%, rgba(74,222,128,.48), transparent 36%),
+        linear-gradient(135deg, #dcfce7 0%, #bbf7d0 48%, #86efac 100%) !important;
+      background-attachment: fixed !important;
+    }
+    #loginBox, #regBox {
+      background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 55%, #dcfce7 100%) !important;
+      border: 2px solid #86efac !important;
+      border-top: 7px solid #16a34a !important;
+      border-radius: 18px !important;
+      box-shadow: 0 20px 48px rgba(21,128,61,.20), 0 0 0 5px rgba(255,255,255,.38) !important;
+    }
+    #loginBox h2, #regBox h2 {
+      color: #166534 !important;
+      -webkit-text-fill-color: #166534 !important;
+      background: none !important;
+      font-weight: 1000 !important;
+      letter-spacing: .4px !important;
+      text-shadow: 0 1px 0 rgba(255,255,255,.8);
+    }
+    #loginBox .input-group label, #regBox .input-group label {
+      color: #14532d !important;
+      font-weight: 900 !important;
+    }
+    #loginBox .input-group input, #regBox .input-group input,
+    #loginBox .input-group select, #regBox .input-group select {
+      border: 1.5px solid #86efac !important;
+      background: #ffffff !important;
+    }
+    #loginBox .input-group input:focus, #regBox .input-group input:focus {
+      border-color: #16a34a !important;
+      box-shadow: 0 0 0 4px rgba(34,197,94,.16) !important;
+    }
+    #loginBox #chooseRetailerLogin, #regBox .btn-reg {
+      background: linear-gradient(100deg, #15803d, #22c55e) !important;
+      color: #ffffff !important;
+      font-weight: 900 !important;
+      border: 0 !important;
+    }
+    #loginBox #chooseAdminLogin {
+      background: linear-gradient(100deg, #166534, #16a34a) !important;
+      color: #ffffff !important;
+      font-weight: 900 !important;
+      border: 0 !important;
+    }
+    #loginBox .btn-submit, #regBox .btn-submit {
+      background: linear-gradient(100deg, #15803d 0%, #16a34a 55%, #22c55e 100%) !important;
+      color: #ffffff !important;
+      font-weight: 1000 !important;
+      border: 0 !important;
+      box-shadow: 0 8px 18px rgba(22,163,74,.24) !important;
+    }
+    #loginBox .switch-tab a, #regBox .switch-tab a {
+      color: #15803d !important;
+      font-weight: 900 !important;
+    }
+    #loginBox .subtitle, #regBox .subtitle {
+      color: #3f684b !important;
+      font-weight: 700 !important;
+    }
 </style>
 </head>
 <body>
