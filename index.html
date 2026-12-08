@@ -1811,6 +1811,9 @@
       return { icon: '💻', label: 'DIGITAL SERVICES', bg: 'linear-gradient(135deg,#ccfbf1,#99f6e4)' };
     }
 
+    // Temporarily unavailable services — visible to retailers but ordering and service lists are disabled.
+    var CLOSED_SERVICE_IDS = ['dl_passing', 'll_passing', 'll_print', 'dl_apply'];
+
     function renderServicesGrid() {
       var grid = document.getElementById('servicesGrid');
       if (!grid) return;
@@ -1827,12 +1830,12 @@
           '<div>' +
             '<h3>' + s.name + '</h3>' +
             '<span class="tag-badge b-blue">Charge: ₹' + s.charge + '</span>' +
-            (s.id === 'eid_to_aadhaar_find' ? '<span style="display:inline-block;margin:8px 0 0 5px;padding:4px 9px;border-radius:999px;background:#fee2e2;color:#b91c1c;font-size:12px;font-weight:800;">⛔ फिलहाल बंद है</span>' : '') +
+            ((s.id === 'eid_to_aadhaar_find' || CLOSED_SERVICE_IDS.includes(s.id)) ? '<span style="display:inline-block;margin:8px 0 0 5px;padding:4px 9px;border-radius:999px;background:#fee2e2;color:#b91c1c;font-size:12px;font-weight:800;">⛔ फिलहाल बंद है</span>' : '') +
           '</div>' +
-          (s.id === 'eid_to_aadhaar_find' ?
-            '<div style="padding:10px;border-radius:8px;background:#fff7ed;color:#9a3412;font-size:13px;font-weight:700;">यह सेवा फिलहाल उपलब्ध नहीं है। इसे अस्थायी रूप से बंद रखा गया है।</div>' +
+          ((s.id === 'eid_to_aadhaar_find' || CLOSED_SERVICE_IDS.includes(s.id)) ?
+            '<div style="padding:10px;border-radius:8px;background:#fff7ed;color:#9a3412;font-size:13px;font-weight:700;">यह सेवा फिलहाल बंद है। दोबारा शुरू होने पर सूचना दी जाएगी।</div>' +
             '<div class="card-btns" style="display:flex;gap:7px;flex-wrap:wrap;">' +
-              '<button class="c-btn btn-open" disabled style="opacity:.5;cursor:not-allowed;" title="Service temporarily unavailable">⛔ फिलहाल बंद</button>' +
+              '<button class="c-btn btn-open" disabled style="opacity:.55;cursor:not-allowed;" title="Service temporarily unavailable">⛔ सेवा बंद है</button>' +
               '<button class="c-btn" disabled style="background:#94a3b8;color:#fff;border:0;opacity:.6;cursor:not-allowed;">📋 Service List बंद</button>' +
             '</div>' :
             '<div class="card-btns" style="display:flex;gap:7px;flex-wrap:wrap;">' +
@@ -3250,6 +3253,13 @@
       if (servicesSectionForForm) servicesSectionForForm.style.display = 'none';
       currentService = SERVICES_CONFIG.find(function(s) { return s.id === serviceId; });
       if (!currentService) return;
+      if (CLOSED_SERVICE_IDS.includes(serviceId) || serviceId === 'eid_to_aadhaar_find') {
+        alert('यह सेवा फिलहाल बंद है।');
+        currentService = null;
+        renderServicesGrid();
+        if (servicesSectionForForm) servicesSectionForForm.style.display = 'block';
+        return;
+      }
 
       document.getElementById('formTitleText').innerText = '📋 ' + currentService.name;
       document.getElementById('formChargeText').innerText = 'Charge: ₹' + currentService.charge;
@@ -3576,6 +3586,10 @@
       if (!activeUser || activeUser.role === 'admin') return;
       var service = SERVICES_CONFIG.find(function(item) { return item.id === serviceId; });
       if (!service) return;
+      if (CLOSED_SERVICE_IDS.includes(serviceId) || serviceId === 'eid_to_aadhaar_find') {
+        alert('इस सेवा की Service List फिलहाल बंद है।');
+        return;
+      }
       var servicesSection = document.getElementById('retailerServicesSection');
       if (servicesSection) servicesSection.style.display = 'block';
       var servicesGrid = document.getElementById('servicesGrid');
