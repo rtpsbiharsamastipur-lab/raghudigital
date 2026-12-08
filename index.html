@@ -756,7 +756,7 @@
         <label>Admin Password</label>
         <input type="password" id="adminLoginPass" placeholder="Password" autocomplete="current-password">
       </div>
-      <button type="button" class="btn-submit" id="btnSignIn" onclick="handleLoginAction()">🔐 Retailer Login करें</button>
+      <button type="button" class="btn-submit" id="btnSignIn" onclick="handleLoginAction()">Retailer Login</button>
 
       <div id="loginOtpBox" style="display:none;margin-top:18px;">
         <div class="input-group">
@@ -1597,7 +1597,7 @@
       document.getElementById('retailerPasswordGroup').style.display = 'block';
       document.getElementById('retailerLoginPass').value = '';
       document.getElementById('loginOtpBox').style.display = 'none';
-      document.getElementById('btnSignIn').textContent = '🔐 Retailer Login करें';
+      document.getElementById('btnSignIn').textContent = 'Retailer Login';
       document.getElementById('loginModeSubtitle').textContent = 'Retailer: User ID और password दर्ज करें।';
       document.getElementById('chooseRetailerLogin').style.cssText = 'border:2px solid #2563eb;background:#2563eb;color:#fff;border-radius:10px;padding:13px 8px;font-size:15px;font-weight:700;cursor:pointer;';
       document.getElementById('chooseAdminLogin').style.cssText = 'border:2px solid #cbd5e1;background:#f8fafc;color:#334155;border-radius:10px;padding:13px 8px;font-size:15px;font-weight:700;cursor:pointer;';
@@ -1627,7 +1627,7 @@
       var btn = document.getElementById('btnSignIn');
       if (group) group.style.display = isAdmin ? 'block' : 'none';
       if (retailerGroup) retailerGroup.style.display = isAdmin ? 'none' : 'block';
-      if (btn && !btn.disabled) btn.textContent = isAdmin ? 'Admin Login करें' : '🔐 Retailer Login करें';
+      if (btn && !btn.disabled) btn.textContent = isAdmin ? 'Admin Login करें' : 'Retailer Login';
       if (isAdmin) {
         var retailerPass = document.getElementById('retailerLoginPass');
         if (retailerPass) retailerPass.value = '';
@@ -1722,7 +1722,7 @@
         console.error('Login failed:', err);
         alert(err && err.message ? err.message : 'Login nahi ho saka. Dobara try karein.');
       } finally {
-        if (btn) { btn.disabled = false; btn.textContent = '🔐 Retailer Login करें'; }
+        if (btn) { btn.disabled = false; btn.textContent = 'Retailer Login'; }
       }
     }
 
