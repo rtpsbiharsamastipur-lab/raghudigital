@@ -3452,7 +3452,35 @@
         var content = document.getElementById('panManualSlipPrint').innerHTML;
         var win = window.open('', '_blank');
         if (!win) { alert('Print window block ho gaya. Browser mein pop-ups allow karein.'); return; }
-        win.document.write('<!doctype html><html><head><title>Manual PAN Customer Copy</title><meta charset="utf-8"><style>body{font-family:Arial,sans-serif;padding:20px}table{width:100%;border-collapse:collapse}tr{break-inside:avoid}@page{size:A4 landscape;margin:10mm}@media print{body{padding:0}}</style></head><body>'+content+'</body></html>');
+        win.document.write('<!doctype html><html><head><title>Manual PAN Customer Copy</title><meta charset="utf-8"><style>body{font-family:Arial,sans-serif;padding:20px}table{width:100%;border-collapse:collapse}tr{break-inside:avoid}@page{size:A4 landscape;margin:10mm}@media print{body{padding:0}}
+    /* Compact data-entry layout across portal forms */
+    #dashboardView .module-card { padding: 14px !important; }
+    #dashboardView .module-card .input-group { margin-bottom: 9px !important; }
+    #dashboardView .module-card .input-group label { font-size: 11px !important; margin-bottom: 4px !important; }
+    #dashboardView .module-card .input-group input,
+    #dashboardView .module-card .input-group select,
+    #dashboardView .module-card .input-group textarea,
+    #dashboardView .module-card input:not([type="checkbox"]):not([type="radio"]),
+    #dashboardView .module-card select,
+    #dashboardView .module-card textarea {
+      min-height: 34px !important; padding: 7px 9px !important; font-size: 12px !important;
+      border-radius: 5px !important;
+    }
+    #formOrderBox { max-width: 1050px; margin: 12px auto 20px !important; padding: 14px !important; }
+    #formOrderBox .form-grid { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)) !important; gap: 9px 12px !important; }
+    #formOrderBox #formTitleText { font-size: 16px !important; }
+    #formOrderBox #formChargeText { font-size: 12px !important; }
+    #formOrderBox #formNoteText { font-size: 11px !important; padding: 7px 9px !important; margin-bottom: 9px !important; }
+    #formOrderBox form > div[style*="border-left"] { margin: 9px 0 3px !important; padding: 8px 10px !important; font-size: 11px !important; }
+    #formOrderBox form > div:last-child { margin-top: 10px !important; gap: 8px !important; }
+    #formOrderBox .btn-submit { min-height: 34px !important; padding: 7px 14px !important; font-size: 12px !important; margin-top: 0 !important; }
+    #formRechargeBox { max-width: 900px; margin: 12px auto 20px !important; padding: 14px !important; }
+    @media (max-width: 600px) {
+      #formOrderBox .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+      #formOrderBox { padding: 10px !important; }
+    }
+
+</style></head><body>'+content+'</body></html>');
         win.document.close(); win.focus(); win.print();
       };
     }
