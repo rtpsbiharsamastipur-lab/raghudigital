@@ -368,6 +368,7 @@
     body.retailer-dashboard .retailer-home-tile{border:1px solid #e2e8f0;box-shadow:0 3px 12px rgba(15,23,42,.05);border-radius:14px}
     @media(max-width:760px){.dashboard-overview-grid{grid-template-columns:1fr}body.retailer-dashboard .main-wrap{margin:12px 10px 20px 230px;padding:0 4px}body.retailer-dashboard .site-header h1{font-size:17px}}
     @media(max-width:560px){body.retailer-dashboard #retailerSidebar{width:62px;padding:12px 5px}body.retailer-dashboard .retailer-side-brand{font-size:0;padding:8px 2px}body.retailer-dashboard .retailer-side-brand small{font-size:8px}body.retailer-dashboard .retailer-side-link{font-size:0;justify-content:center;padding:12px 3px}body.retailer-dashboard #userBar,body.retailer-dashboard .site-header{margin-left:62px}body.retailer-dashboard .main-wrap{margin-left:70px}}
+    .service-category-icon{display:block;width:64px;height:48px;margin:0 auto 5px;background-image:url('assets/category-icons.webp');background-repeat:no-repeat;background-size:600% 300%;background-position:0 0;image-rendering:auto}
     /* Category-based service navigation */
     .service-category-wrap{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:16px;margin:12px 0 16px;box-shadow:0 3px 12px rgba(15,23,42,.05)}
     .service-category-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
@@ -1947,24 +1948,24 @@
     var CLOSED_SERVICE_IDS = ['dl_passing', 'll_passing', 'll_print', 'dl_apply'];
 
     var SERVICE_CATEGORIES = [
-      {id:'wallet',name:'Wallet Service',icon:'👛',keys:['wallet','recharge']},
-      {id:'aadhaar',name:'Aadhaar Services',icon:'☝️',keys:['aadhaar','aadhar','eid']},
-      {id:'pan',name:'PAN Services',icon:'🪪',keys:['pan']},
-      {id:'voter',name:'Voter Services',icon:'🗳️',keys:['voter','epic']},
-      {id:'vehicle',name:'Vehicle Services',icon:'🚘',keys:['vehicle','rc']},
-      {id:'driving',name:'Driving Services',icon:'🚗',keys:['dl ','dl_','driving','learner','ll ']},
-      {id:'ration',name:'Ration Services',icon:'🌾',keys:['ration','rashan']},
-      {id:'farmer',name:'Farmer Services',icon:'👨‍🌾',keys:['farmer','kisan','pm-kisan']},
-      {id:'gaming',name:'BGMI UC Topup',icon:'🎮',keys:['bgmi','uc topup']},
-      {id:'gst',name:'GST Services',icon:'🟢',keys:['gst']},
-      {id:'bank',name:'Bank Services',icon:'🏦',keys:['bank','jan dhan','jandhan']},
-      {id:'msme',name:'MSME Udyam Services',icon:'⚙️',keys:['msme','udyam']},
-      {id:'ayushman',name:'Ayushman Services',icon:'🛡️',keys:['ayushman']},
-      {id:'abha',name:'ABHA Card Services',icon:'➕',keys:['abha']},
-      {id:'eshram',name:'eShram Services',icon:'💼',keys:['eshram','e-shram']},
-      {id:'mobile',name:'Mobile Services',icon:'📱',keys:['mobile','sim','recharge']},
-      {id:'pvc',name:'PVC Service',icon:'🪪',keys:['pvc']},
-      {id:'other',name:'Other Services',icon:'🧰',keys:[]}
+      {id:'wallet',name:'Wallet Service',icon:'',spriteIndex:0,keys:['wallet','recharge']},
+      {id:'aadhaar',name:'Aadhaar Services',icon:'',spriteIndex:1,keys:['aadhaar','aadhar','eid']},
+      {id:'pan',name:'PAN Services',icon:'',spriteIndex:2,keys:['pan']},
+      {id:'voter',name:'Voter Services',icon:'',spriteIndex:3,keys:['voter','epic']},
+      {id:'vehicle',name:'Vehicle Services',icon:'',spriteIndex:4,keys:['vehicle','rc']},
+      {id:'driving',name:'Driving Services',icon:'',spriteIndex:5,keys:['dl ','dl_','driving','learner','ll ']},
+      {id:'ration',name:'Ration Services',icon:'',spriteIndex:6,keys:['ration','rashan']},
+      {id:'farmer',name:'Farmer Services',icon:'',spriteIndex:7,keys:['farmer','kisan','pm-kisan']},
+      {id:'gaming',name:'BGMI UC Topup',icon:'',spriteIndex:8,keys:['bgmi','uc topup']},
+      {id:'gst',name:'GST Services',icon:'',spriteIndex:9,keys:['gst']},
+      {id:'bank',name:'Bank Services',icon:'',spriteIndex:10,keys:['bank','jan dhan','jandhan']},
+      {id:'msme',name:'MSME Udyam Services',icon:'',spriteIndex:11,keys:['msme','udyam']},
+      {id:'ayushman',name:'Ayushman Services',icon:'',spriteIndex:12,keys:['ayushman']},
+      {id:'abha',name:'ABHA Card Services',icon:'',spriteIndex:13,keys:['abha']},
+      {id:'eshram',name:'eShram Services',icon:'',spriteIndex:14,keys:['eshram','e-shram']},
+      {id:'mobile',name:'Mobile Services',icon:'',spriteIndex:15,keys:['mobile','sim','recharge']},
+      {id:'pvc',name:'PVC Service',icon:'',spriteIndex:16,keys:['pvc']},
+      {id:'other',name:'Other Services',icon:'',spriteIndex:17,keys:[]}
     ];
     var selectedServiceCategory = 'all';
     function getServiceCategory(service) {
@@ -2024,7 +2025,7 @@
         var card=document.createElement('button');
         card.type='button';
         card.className='service-category-card'+(selectedServiceCategory===category.id?' active':'');
-        card.innerHTML='<span class="service-category-count">'+count+'</span><span class="service-category-icon">'+category.icon+'</span><span class="service-category-name">'+category.name+'</span>';
+        var col=category.spriteIndex%6,row=Math.floor(category.spriteIndex/6);card.innerHTML='<span class="service-category-count">'+count+'</span><span class="service-category-icon" role="img" aria-label="'+category.name+'" style="background-position:'+(col*20)+'% '+(row*50)+'%"></span><span class="service-category-name">'+category.name+'</span>';
         card.addEventListener('click',function(){selectServiceCategory(category.id);});
         grid.appendChild(card);
       });
