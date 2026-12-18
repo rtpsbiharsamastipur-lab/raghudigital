@@ -1352,7 +1352,7 @@
       <!-- WALLET RECHARGE MODULE -->
       <div class="module-card" id="formRechargeBox" style="border-top-color: #6d28d9;">
         <h3 style="color: #6d28d9; margin-bottom: 12px; font-size: 18px;">💳 QR Code Se Wallet Recharge</h3>
-        <p style="font-size: 13px; color: #64748b; margin-bottom: 15px;">Scan karke pay karein aur UTR number darj karein. Verification ke turant baad balance add hoga.</p>
+        <p style="font-size: 13px; color: #64748b; margin-bottom: 15px;">Neeche diye gaye QR ko scan karke payment karein aur UTR number darj karein. Payment Raj Digital Cyber Cafe ke UPI ID par jayega.</p>
         
         <div style="max-width: 440px;">
           <div class="input-group">
@@ -1364,7 +1364,7 @@
             <p style="font-size: 13px; font-weight: 600; color: #1e3a8a;">Scan &amp; Pay via UPI PhonePe/GPay/Paytm</p>
             <img id="qrRenderImg" src="" style="width: 175px; height: 175px; margin: 10px auto; border: 2px solid #000; padding: 4px; background: white; display: block;" alt="QR Code">
             <p id="qrAmountLabel" style="font-size: 14px; font-weight: bold; color: #059669;"></p>
-            <p style="font-size: 12px; color: #64748b; margin-top: 3px;">UPI ID: 8207827581-3@ybl</p>
+            <p style="font-size: 12px; color: #64748b; margin-top: 3px;">UPI ID: 8207827581@okbizaxis</p>
           </div>
 
           <div class="input-group">
@@ -4235,7 +4235,7 @@
       var amt = parseFloat(document.getElementById('inputRechAmt').value);
       var box = document.getElementById('qrImageBox');
       if (amt && amt >= 1) {
-        var upi = "upi://pay?pa=8207827581-3@ybl&pn=Raghu%20Baba&am=" + amt + "&cu=INR";
+        var upi = "upi://pay?pa=8207827581@okbizaxis&pn=RAJ%20DIGITAL%20CYBER%20CAFE&mc=4816&aid=uGICAgJDE5trXFw&ver=01&mode=01&am=" + amt + "&cu=INR";
         document.getElementById('qrRenderImg').src = "https://api.qrserver.com/v1/create-qr-code/?size=175x175&data=" + encodeURIComponent(upi);
         document.getElementById('qrAmountLabel').innerText = "Amount: ₹" + amt;
         box.style.display = 'block';
