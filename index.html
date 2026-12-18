@@ -1932,7 +1932,6 @@
     function selectServiceCategory(categoryId) {
       selectedServiceCategory=categoryId||'all';
       renderServiceCategories();
-      renderServiceCategories();
       renderServicesGrid();
       var bar=document.getElementById('activeServiceCategoryBar');
       var label=document.getElementById('activeServiceCategoryName');
@@ -2236,6 +2235,7 @@
         if (verificationBtn) verificationBtn.style.display = 'inline-block';
         document.getElementById('barWalletPill').style.display = 'inline-block';
         document.getElementById('retailerServicesSection').style.display = 'none';
+        renderServiceCategories();
         renderServicesGrid();
         openRetailerHomePanel();
       }
