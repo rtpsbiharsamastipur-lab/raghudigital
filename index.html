@@ -354,7 +354,7 @@
     body.retailer-dashboard #userBar{margin-left:220px;background:#fff;color:#0f172a;border-bottom:1px solid #e2e8f0;padding:12px 20px;box-shadow:0 2px 8px rgba(15,23,42,.04)}
     body.retailer-dashboard #userBar>div:first-child{color:#334155}
     body.retailer-dashboard .main-wrap{max-width:none;margin:18px 22px 24px 242px;padding:0 10px}
-    body.retailer-dashboard #retailerHomeBox{display:block!important;background:transparent;border:0;box-shadow:none;padding:0;margin:0}
+    body.retailer-dashboard #retailerHomeBox{background:transparent;border:0;box-shadow:none;padding:0;margin:0}
     body.retailer-dashboard #retailerHomeBox>h2,body.retailer-dashboard #retailerHomeBox>p{display:none}
     .dashboard-overview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 18px}
     .dashboard-overview-card{background:#fff;border:1px solid #e2e8f0;border-radius:15px;padding:16px;box-shadow:0 3px 12px rgba(15,23,42,.045);min-height:105px}
@@ -1977,6 +1977,8 @@
     }
     function selectServiceCategory(categoryId) {
   selectedServiceCategory = categoryId || 'all';
+  var retailerHome = document.getElementById('retailerHomeBox');
+  if (retailerHome) retailerHome.style.display = 'none';
   var categoryWrap = document.getElementById('serviceCategoryWrap');
   var activeBar = document.getElementById('activeServiceCategoryBar');
   var pageHeader = document.getElementById('serviceCategoryPageHeader');
