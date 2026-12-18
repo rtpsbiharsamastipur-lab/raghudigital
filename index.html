@@ -334,6 +334,19 @@
     .service-visual .service-visual-label {position:absolute;left:8px;bottom:6px;font-size:9px;font-weight:900;letter-spacing:1px;color:#334155;opacity:.75;}
     .service-card {overflow:hidden;transition:transform .18s ease,box-shadow .18s ease;}
     .service-card:hover {transform:translateY(-3px);box-shadow:0 12px 24px rgba(15,23,42,.16);}
+    /* Reference-style service category detail page */
+    body.retailer-dashboard #retailerServicesSection{background:transparent;border:0;box-shadow:none;padding:0}
+    body.retailer-dashboard #serviceCategoryPageHeader h2{font-size:28px;line-height:1.2}
+    body.retailer-dashboard .services-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:stretch}
+    body.retailer-dashboard .service-card{height:245px;min-height:245px;padding:12px;border:1px solid #e2e8f0;border-top:3px solid #0f172a;border-radius:10px;box-shadow:0 2px 7px rgba(15,23,42,.06)}
+    body.retailer-dashboard .service-visual{height:92px;border-radius:8px;margin-bottom:9px}
+    body.retailer-dashboard .service-visual .service-visual-icon{font-size:40px}
+    body.retailer-dashboard .service-card h3{font-size:13px;line-height:1.3;color:#172554;margin-bottom:6px}
+    body.retailer-dashboard .service-card .card-btns{display:flex;gap:7px}
+    body.retailer-dashboard .service-card .card-btns .c-btn{flex:1;min-width:0;padding:9px 7px;font-size:11px;border-radius:7px}
+    @media(max-width:1050px){body.retailer-dashboard .services-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:700px){body.retailer-dashboard .services-grid{grid-template-columns:repeat(2,minmax(0,1fr))}body.retailer-dashboard #serviceCategoryPageHeader h2{font-size:23px}}
+    @media(max-width:430px){body.retailer-dashboard .services-grid{grid-template-columns:1fr}}
     /* Dashboard refresh based on reference layout */
     body.retailer-dashboard{background:#f3f6ff}
     body.retailer-dashboard .site-header{background:linear-gradient(110deg,#0f766e,#0d9488);padding:18px 20px;margin-left:220px;box-shadow:0 3px 14px rgba(15,23,42,.10)}
@@ -1294,6 +1307,12 @@
         <div id="activeServiceCategoryBar" class="active-service-category-bar" style="display:none;"><span id="activeServiceCategoryName"></span><div style="display:flex;gap:8px;flex-wrap:wrap;"><button id="backToServiceCategories" type="button" onclick="selectServiceCategory(&quot;categories&quot;)">← All Categories</button><button type="button" onclick="selectServiceCategory(&quot;all&quot;)">View all services</button></div></div>
         
         
+        <div id="serviceCategoryPageHeader" style="display:none;margin:8px 0 18px;">
+          <h2 id="serviceCategoryPageTitle" style="font-size:28px;font-weight:850;color:#111827;margin:0 0 6px;">Services</h2>
+          <div style="font-size:12px;color:#64748b;margin-bottom:18px;">Dashboard categories <span style="padding:0 5px;">›</span> <span id="serviceCategoryBreadcrumb">Services</span></div>
+          <h3 style="font-size:16px;color:#111827;margin:0 0 10px;">Available services</h3>
+          <label for="serviceSearchInput" style="display:block;font-size:10px;font-weight:800;color:#64748b;letter-spacing:.6px;margin-bottom:7px;">SEARCH SERVICES</label>
+        </div>
         <div class="panel-header">📌 Digital Services Panel</div>
         <div style="margin:12px 0 14px;max-width:520px;position:relative;display:none;">
           <input type="search" id="serviceSearchInput" oninput="renderServicesGrid()" placeholder="🔎 सेवा खोजें... जैसे PAN, Aadhaar, Voter, DL" autocomplete="off" style="width:100%;box-sizing:border-box;padding:12px 44px 12px 14px;border:1.5px solid #a7c7bd;border-radius:10px;background:#fff;font-size:14px;outline:none;box-shadow:0 2px 8px rgba(15,118,110,.08);">
@@ -1960,7 +1979,9 @@
   selectedServiceCategory = categoryId || 'all';
   var categoryWrap = document.getElementById('serviceCategoryWrap');
   var activeBar = document.getElementById('activeServiceCategoryBar');
-  var label = document.getElementById('activeServiceCategoryName');
+  var pageHeader = document.getElementById('serviceCategoryPageHeader');
+  var pageTitle = document.getElementById('serviceCategoryPageTitle');
+  var breadcrumb = document.getElementById('serviceCategoryBreadcrumb');
   var searchInput = document.getElementById('serviceSearchInput');
   var searchWrap = searchInput ? searchInput.parentElement : null;
   var servicesGrid = document.getElementById('servicesGrid');
@@ -1969,6 +1990,7 @@
     selectedServiceCategory = 'all';
     if (categoryWrap) categoryWrap.style.display = 'block';
     if (activeBar) activeBar.style.display = 'none';
+    if (pageHeader) pageHeader.style.display = 'none';
     if (searchWrap) searchWrap.style.display = 'none';
     if (servicesGrid) servicesGrid.style.display = 'none';
     if (emptyMessage) emptyMessage.style.display = 'none';
@@ -1978,12 +2000,17 @@
   if (categoryWrap) categoryWrap.style.display = 'none';
   if (activeBar) activeBar.style.display = 'flex';
   var selected = SERVICE_CATEGORIES.find(function (c) { return c.id === selectedServiceCategory; });
-  if (label) label.textContent = selectedServiceCategory === 'all' ? '📋 All Services' : (selected ? selected.icon + ' ' + selected.name : 'Selected category');
-  var backButton = document.getElementById('backToServiceCategories');
-  if (backButton) backButton.style.display = 'inline-flex';
+  var categoryName = selectedServiceCategory === 'all' ? 'All Services' : (selected ? selected.name : 'Services');
+  if (pageHeader) pageHeader.style.display = 'block';
+  if (pageTitle) pageTitle.textContent = categoryName;
+  if (breadcrumb) breadcrumb.textContent = categoryName;
+  var label = document.getElementById('activeServiceCategoryName');
+  if (label) label.textContent = selected ? selected.icon + ' ' + selected.name : 'All Services';
   if (searchWrap) searchWrap.style.display = 'block';
   if (servicesGrid) servicesGrid.style.display = 'grid';
   renderServicesGrid();
+  var section = document.getElementById('retailerServicesSection');
+  if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
     function renderServiceCategories() {
