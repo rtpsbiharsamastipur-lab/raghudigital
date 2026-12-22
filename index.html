@@ -896,6 +896,24 @@
       </div>
     </div>
 
+    <div id="retailerWorkingServicesModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.58);z-index:100001;align-items:center;justify-content:center;padding:18px;">
+      <div style="width:min(100%,520px);max-height:88vh;overflow:auto;background:#fff;border-radius:18px;padding:24px 22px 20px;box-shadow:0 20px 60px rgba(15,23,42,.28);font-family:inherit;border-top:6px solid #16a34a;">
+        <div style="width:54px;height:54px;margin:0 auto 10px;border-radius:50%;background:#dcfce7;color:#15803d;display:flex;align-items:center;justify-content:center;font-size:30px;">✓</div>
+        <h2 style="font-size:22px;color:#166534;text-align:center;margin:0 0 7px;font-weight:900;">सभी सेवाएँ चालू हैं</h2>
+        <p style="font-size:14px;color:#475569;text-align:center;margin:0 0 18px;">नीचे दी गई सभी सेवाएँ Working Fine हैं।</p>
+        <div style="display:grid;grid-template-columns:1fr;gap:9px;">
+          <div style="padding:11px 13px;border:1px solid #bbf7d0;border-radius:9px;background:#f0fdf4;color:#14532d;font-weight:750;">✅ Learning License Exam</div>
+          <div style="padding:11px 13px;border:1px solid #bbf7d0;border-radius:9px;background:#f0fdf4;color:#14532d;font-weight:750;">✅ Voter Mobile No. Link</div>
+          <div style="padding:11px 13px;border:1px solid #bbf7d0;border-radius:9px;background:#f0fdf4;color:#14532d;font-weight:750;">✅ PAN Find</div>
+          <div style="padding:11px 13px;border:1px solid #bbf7d0;border-radius:9px;background:#f0fdf4;color:#14532d;font-weight:750;">✅ RC PDF</div>
+          <div style="padding:11px 13px;border:1px solid #bbf7d0;border-radius:9px;background:#f0fdf4;color:#14532d;font-weight:750;">✅ DL PDF</div>
+          <div style="padding:11px 13px;border:1px solid #bbf7d0;border-radius:9px;background:#f0fdf4;color:#14532d;font-weight:750;">✅ Ayushman Card PDF Without OTP</div>
+          <div style="padding:11px 13px;border:1px solid #bbf7d0;border-radius:9px;background:#f0fdf4;color:#14532d;font-weight:750;">✅ Farmer ID PDF</div>
+        </div>
+        <button type="button" onclick="closeRetailerWorkingServicesModal()" style="width:100%;margin-top:18px;background:#16a34a;color:#fff;border:0;border-radius:9px;padding:13px 18px;font-size:16px;font-weight:800;cursor:pointer;">OK, आगे बढ़ें</button>
+      </div>
+    </div>
+
     <!-- 3. MAIN DASHBOARD VIEW -->
     <div id="loginSuccessModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.42);z-index:99999;align-items:center;justify-content:center;padding:20px;">
     <div style="width:min(100%,390px);background:#fff;border-radius:18px;padding:32px 24px 26px;text-align:center;box-shadow:0 20px 60px rgba(15,23,42,.22);font-family:inherit;">
@@ -1874,7 +1892,7 @@
         document.getElementById('loginId').value = '';
         document.getElementById('retailerLoginPass').value = '';
         openDashboardPanel();
-        showRetailerWarningModal();
+        showLoginSuccess();
       } catch(err) {
         console.error('Login failed:', err);
         alert(err && err.message ? err.message : 'Login nahi ho saka. Dobara try karein.');
@@ -2108,6 +2126,16 @@
     function closeLoginSuccess() {
       var modal = document.getElementById('loginSuccessModal');
       if (modal) modal.style.display = 'none';
+      if (activeUser && activeUser.role === 'retailer') {
+        var servicesModal = document.getElementById('retailerWorkingServicesModal');
+        if (servicesModal) servicesModal.style.display = 'flex';
+      }
+    }
+
+    function closeRetailerWorkingServicesModal() {
+      var modal = document.getElementById('retailerWorkingServicesModal');
+      if (modal) modal.style.display = 'none';
+      showRetailerWarningModal();
     }
 
     function showRetailerWarningModal() {
