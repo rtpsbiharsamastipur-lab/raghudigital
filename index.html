@@ -1332,6 +1332,15 @@
 
       <!-- DYNAMIC ORDER FORM -->
       <div class="module-card" id="formOrderBox">
+        <div id="panFindModernHeader" style="display:none;border-radius:14px;padding:22px 24px;margin-bottom:18px;background:linear-gradient(110deg,#eff6ff,#f8fafc 68%,#dbeafe);border:1px solid #dbeafe;">
+          <div style="font-size:13px;font-weight:700;color:#2563eb;margin-bottom:10px;">← Aadhaar Services　 •　 INSTANT</div>
+          <div style="font-size:26px;font-weight:900;color:#10264b;margin-bottom:6px;">Aadhaar to PAN Find</div>
+          <div style="font-size:14px;color:#475569;">Find the PAN linked to your Aadhaar number.</div>
+        </div>
+        <div id="panFindWalletStrip" style="display:none;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0 18px;">
+          <div style="padding:12px;border:1px solid #dbeafe;border-radius:10px;background:#f8fafc;"><small style="display:block;color:#475569;margin-bottom:6px;">Service Charge</small><strong>₹30.00</strong></div>
+          <div style="padding:12px;border:1px solid #dbeafe;border-radius:10px;background:#f8fafc;"><small style="display:block;color:#475569;margin-bottom:6px;">Wallet Balance</small><strong id="panFindWalletValue">₹0.00</strong></div>
+        </div>
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
           <h3 id="formTitleText" style="color: #1e3a8a; font-size: 18px;"></h3>
           <span id="formChargeText" class="tag-badge b-red" style="font-size: 14px;"></span>
@@ -3472,7 +3481,15 @@
         return;
       }
 
-      document.getElementById('formTitleText').innerText = '📋 ' + currentService.name;
+      var panModern = currentService.id === 'pan_find';
+      var panHeader = document.getElementById('panFindModernHeader');
+      var panWalletStrip = document.getElementById('panFindWalletStrip');
+      if (panHeader) panHeader.style.display = panModern ? 'block' : 'none';
+      if (panWalletStrip) panWalletStrip.style.display = panModern ? 'grid' : 'none';
+      var panWalletValue = document.getElementById('panFindWalletValue');
+      if (panWalletValue) panWalletValue.innerText = '₹' + Number(activeUser && activeUser.wallet || 0).toFixed(2);
+      document.getElementById('formTitleText').innerText = panModern ? '' : '📋 ' + currentService.name;
+      document.getElementById('formTitleText').parentNode.style.display = panModern ? 'none' : 'flex';
       document.getElementById('formChargeText').innerText = 'Charge: ₹' + currentService.charge;
 
       var noteEl = document.getElementById('formNoteText');
@@ -3578,6 +3595,8 @@
       if (homePanel) homePanel.style.display = 'none';
       document.body.classList.remove('orders-only');
 
+      var submitBtn = document.getElementById('btnSubmitOrder');
+      if (submitBtn) submitBtn.innerText = panModern ? 'Find PAN' : 'Submit Order';
       var box = document.getElementById('formOrderBox');
       box.style.display = 'block';
       box.scrollIntoView({ behavior: 'smooth', block: 'start' });
