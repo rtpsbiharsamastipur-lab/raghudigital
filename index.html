@@ -751,6 +751,7 @@
       #formOrderBox { padding: 10px !important; }
     }
 
+.aadhaar-number-group{max-width:370px;width:100%}.aadhaar-number-group input{box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -1545,7 +1546,7 @@
         name: "PAN FIND",
         charge: 30,
         fields: [
-          { name: "IDENTITY_NO", label: "Customer Identity No", type: "text", required: true }
+          { name: "IDENTITY_NO", label: "Aadhaar Number (12 Digits)", type: "text", required: true }
         ]
       },
       {
@@ -3549,7 +3550,7 @@
             inp.pattern = '[0-9]{28}';
             inp.title = 'Enter the complete 28-digit EID';
           }
-          if (currentService.id === 'pan_new' && f.name === 'IDENTITY_NO') {
+          if ((currentService.id === 'pan_new' || currentService.id === 'pan_find') && f.name === 'IDENTITY_NO') {
             inp.type = 'text';
             inp.inputMode = 'numeric';
             inp.autocomplete = 'off';
@@ -3557,6 +3558,9 @@
             inp.placeholder = 'XXXX XXXX XXXX';
             inp.pattern = '[0-9]{4} [0-9]{4} [0-9]{4}';
             inp.title = '12 ankon ka Aadhaar number darj karein';
+            group.classList.add('aadhaar-number-group');
+            inp.style.width = '100%';
+            inp.style.maxWidth = '340px';
             inp.addEventListener('input', function() {
               var digits = this.value.replace(/\\D/g, '').slice(0, 12);
               this.value = digits.replace(/(\\d{4})(?=\\d)/g, '$1 ').trim();
