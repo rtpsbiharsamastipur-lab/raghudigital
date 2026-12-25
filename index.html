@@ -1724,7 +1724,36 @@
       });
     }
 
+    // Remove only Admin-uploaded PDF data after 10 days. Keep order metadata and retailer uploads intact.
+    async function cleanupExpiredAdminPdfResults() {
+      try {
+        var response = await fetch(FIREBASE_URL + "/service_orders.json", { cache: "no-store" });
+        if (!response.ok) return;
+        var orders = await response.json();
+        if (!orders || typeof orders !== "object") return;
+        var cutoff = Date.now() - (10 * 24 * 60 * 60 * 1000);
+        var tasks = [];
+        Object.keys(orders).forEach(function(key) {
+          var order = orders[key];
+          if (!order || typeof order.deliveryResult !== "string") return;
+          var isUploadedPdf = /^data:application\/pdf(?:;|,)/i.test(order.deliveryResult);
+          var uploadedAt = Number(order.deliveryResultUploadedAt || 0);
+          if (isUploadedPdf && uploadedAt > 0 && uploadedAt <= cutoff) {
+            tasks.push(fetch(FIREBASE_URL + "/service_orders/" + encodeURIComponent(key) + ".json", {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ deliveryResult: null, deliveryResultUploadedAt: null })
+            }));
+          }
+        });
+        if (tasks.length) await Promise.all(tasks);
+      } catch (e) {
+        console.warn("Expired Admin PDF cleanup skipped:", e);
+      }
+    }
+
     window.addEventListener('DOMContentLoaded', function() {
+      cleanupExpiredAdminPdfResults();
       try {
         var saved = getSafeLocalData("raghu_active_user");
         if (saved && saved.id) {
@@ -3008,10 +3037,16 @@
 
         alert('Payment Refund Safal! ₹' + charge + ' wapas add ho gaye.');
       } else {
+        var deliveryUpdate = {
+          status: selectedAction,
+          deliveryResult: finalResultData,
+          adminServiceNumber: adminServiceNumber,
+          deliveryResultUploadedAt: (typeof finalResultData === "string" && /^data:application\/pdf(?:;|,)/i.test(finalResultData)) ? Date.now() : null
+        };
         await fetch(FIREBASE_URL + "/service_orders/" + encodeURIComponent(orderId) + ".json", {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ status: selectedAction, deliveryResult: finalResultData, adminServiceNumber: adminServiceNumber })
+          body: JSON.stringify(deliveryUpdate)
         });
         alert('Order status aur delivery slip safaltapoorvak update ho gayi!');
       }
