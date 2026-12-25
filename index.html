@@ -796,6 +796,7 @@
     <button class="retailer-side-link" onclick="openRetailerOrdersPanel()">📑 My Orders</button>
     <button class="retailer-side-link" onclick="openRetailerRechargePanel()">💳 Wallet / Recharge</button>
     <button class="retailer-side-link" onclick="showRetailerAccount()">👤 My Account</button>
+    <button class="retailer-side-link" onclick="openRetailerProfileUpdate()">📝 Profile Update</button>
     <button class="retailer-side-link" onclick="doLogout()">↪ Logout</button>
     <button class="retailer-side-link" onclick="openOfficialAllPortal()">🌐 अधिकृत All Portal</button>
   </nav>
@@ -950,6 +951,16 @@
         <div class="input-group"><label>New Password</label><input type="password" id="retailerNewPass" autocomplete="new-password" placeholder="नया पासवर्ड (कम से कम 6 अक्षर)"></div>
         <div class="input-group"><label>Confirm New Password</label><input type="password" id="retailerConfirmPass" autocomplete="new-password" placeholder="नया पासवर्ड दोबारा लिखें"></div>
         <button type="button" class="btn-submit" id="btnChangeRetailerPass" onclick="changeRetailerPassword()" style="background:linear-gradient(90deg,#2563eb,#7c3aed);">🔒 Update Password</button>
+      </div>
+
+      <div class="module-card" id="retailerProfileUpdateBox" style="display:none;border-top:5px solid #059669;max-width:680px;margin:20px auto;padding:24px;background:#fff;border-radius:16px;box-shadow:0 10px 28px rgba(15,23,42,.08);">
+        <h2 style="color:#047857;margin:0 0 8px;">📝 Retailer Profile Update</h2>
+        <p style="color:#64748b;margin:0 0 18px;">अपनी दुकान का नाम और Email सही रखें। Registered Mobile Number सुरक्षा के कारण Admin के माध्यम से ही बदलेगा।</p>
+        <div class="input-group"><label>दुकान / Retailer Name *</label><input type="text" id="profileUpdateName" maxlength="80" placeholder="अपनी दुकान का सही नाम"></div>
+        <div class="input-group"><label>Registered Mobile Number (Admin द्वारा बदलेगा)</label><input type="text" id="profileUpdateMobile" readonly style="background:#f1f5f9;color:#64748b;"></div>
+        <div class="input-group"><label>Email ID</label><input type="email" id="profileUpdateEmail" maxlength="120" placeholder="अपना सही Email ID"></div>
+        <button type="button" class="btn-submit" id="btnSaveRetailerProfile" onclick="saveRetailerProfile()" style="background:linear-gradient(90deg,#047857,#10b981);">💾 Save Profile</button>
+        <p style="font-size:12px;color:#64748b;margin:12px 0 0;">नोट: गलत मोबाइल नंबर बदलवाने के लिए Admin से संपर्क करें।</p>
       </div>
 
       <!-- MASTER ADMIN HOME PAGE -->
@@ -2013,7 +2024,7 @@
       var actionBox = document.getElementById('orderClearanceActionBox');
       if (actionBox) actionBox.style.display = 'none';
       document.body.classList.remove('orders-only');
-      var ids = ['retailerAccountBox', 'adminHomeBox', 'retailerHomeBox', 'adminOrdersBox', 'adminRechargeBox', 'adminLedgerBox', 'adminMonthlyReportBox', 'retailerOrdersBox', 'adminRetailerBox', 'formOrderBox', 'formRechargeBox'];
+      var ids = ['retailerProfileUpdateBox', 'retailerAccountBox', 'adminHomeBox', 'retailerHomeBox', 'adminOrdersBox', 'adminRechargeBox', 'adminLedgerBox', 'adminMonthlyReportBox', 'retailerOrdersBox', 'adminRetailerBox', 'formOrderBox', 'formRechargeBox'];
       ids.forEach(function(id) {
         var el = document.getElementById(id);
         if (el) el.style.display = 'none';
@@ -2574,6 +2585,48 @@
       ['retailerCurrentPass','retailerNewPass','retailerConfirmPass'].forEach(function(id) { var el=document.getElementById(id); if(el) el.value=''; });
       var box=document.getElementById('retailerAccountBox');
       if(box){box.style.display='block';box.scrollIntoView({behavior:'smooth',block:'start'});}
+    }
+
+    function openRetailerProfileUpdate() {
+      if (!activeUser || activeUser.role !== 'retailer') return;
+      closeAllModules();
+      var nameEl=document.getElementById('profileUpdateName');
+      var mobileEl=document.getElementById('profileUpdateMobile');
+      var emailEl=document.getElementById('profileUpdateEmail');
+      if(nameEl) nameEl.value=activeUser.name || '';
+      if(mobileEl) mobileEl.value=activeUser.mobile || '';
+      if(emailEl) emailEl.value=activeUser.email || '';
+      var box=document.getElementById('retailerProfileUpdateBox');
+      if(box){box.style.display='block';box.scrollIntoView({behavior:'smooth',block:'start'});}
+    }
+
+    async function saveRetailerProfile() {
+      if(!activeUser || activeUser.role!=='retailer'){alert('Pehle retailer login karein.');return;}
+      var name=(document.getElementById('profileUpdateName').value||'').trim();
+      var email=(document.getElementById('profileUpdateEmail').value||'').trim();
+      if(name.length<2){alert('दुकान / Retailer Name सही दर्ज करें।');return;}
+      if(email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){alert('सही Email ID दर्ज करें।');return;}
+      var btn=document.getElementById('btnSaveRetailerProfile');
+      btn.disabled=true;btn.textContent='Saving...';
+      try {
+        var url=FIREBASE_URL+'/retailers/'+encodeURIComponent(activeUser.id)+'.json';
+        var response=await fetch(url);
+        if(!response.ok) throw new Error('Retailer profile load nahi hua.');
+        var record=await response.json();
+        if(!record) throw new Error('Retailer account nahi mila.');
+        var patch={name:name,email:email};
+        var update=await fetch(url,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(patch)});
+        if(!update.ok) throw new Error('Profile update nahi ho saka. Dobara try karein.');
+        record.name=name;record.email=email;
+        var all=getSafeLocalData('all_portal_retailers')||{};all[activeUser.id]=record;
+        setSafeLocalData('all_portal_retailers',all);setSafeLocalData('user_'+activeUser.id,record);
+        activeUser.name=name;activeUser.email=email;
+        setSafeLocalData('raghu_active_user',activeUser);
+        var barName=document.getElementById('barUserName');if(barName)barName.textContent=name;
+        var dashName=document.getElementById('dashboardRetailerName');if(dashName)dashName.textContent=name;
+        alert('✅ आपका Retailer Profile सफलतापूर्वक Update हो गया है।');
+      } catch(err){alert(err.message||'Profile update mein dikkat aayi.');}
+      finally{btn.disabled=false;btn.textContent='💾 Save Profile';}
     }
 
     async function changeRetailerPassword() {
