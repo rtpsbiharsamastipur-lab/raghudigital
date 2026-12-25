@@ -1,4 +1,3 @@
-        <div id="activeServiceCategoryBar" class="active-service-category-bar" style="display:none;"><span id="activeServiceCategoryName"></span><div style="display:flex;gap:8px;flex-wrap:wrap;"><button id="backToServiceCategories" type="button" onclick="selectServiceCategory(&quot;categories&quot;)">← All Categories</button><button type="button" onclick="selectServiceCategory(&quot;all&quot;)">View all services</button></div></div>
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -1334,6 +1333,10 @@
 
       <!-- RETAILER EXCLUSIVE SERVICES AREA -->
       <div id="retailerServicesSection">
+        <div id="serviceQuickNavigation" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:center;margin:14px 0 18px;padding:14px;background:#ecfdf5;border:2px solid #059669;border-radius:12px;box-shadow:0 3px 12px rgba(5,150,105,.14);">
+          <button type="button" onclick="selectServiceCategory('categories')" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 22px;background:#075e4b;color:#fff;border:2px solid #064e3b;border-radius:9px;font-size:15px;font-weight:900;letter-spacing:.2px;box-shadow:0 3px 0 #064e3b;cursor:pointer;">← ALL CATEGORIES</button>
+          <button type="button" onclick="selectServiceCategory('all')" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 22px;background:#f59e0b;color:#1f2937;border:2px solid #b45309;border-radius:9px;font-size:15px;font-weight:900;letter-spacing:.2px;box-shadow:0 3px 0 #b45309;cursor:pointer;">📋 VIEW ALL SERVICES</button>
+        </div>
         <div id="serviceCategoryWrap" class="service-category-wrap">
           <div class="service-category-heading"><div><h3>Service Categories</h3><p>Choose a category to view its services.</p></div><button type="button" onclick="selectServiceCategory('all')" class="service-view-all">View all services</button></div>
           <div id="serviceCategoryGrid" class="service-category-grid"></div>
