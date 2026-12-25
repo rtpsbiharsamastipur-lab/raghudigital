@@ -895,6 +895,23 @@
       </div>
     </div>
 
+    <div id="retailerIdentityCheckModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.78);z-index:100010;align-items:center;justify-content:center;padding:18px;">
+      <div style="width:min(100%,520px);max-height:90vh;overflow:auto;background:#fff;border-radius:18px;padding:24px 22px;box-shadow:0 20px 60px rgba(15,23,42,.35);border-top:7px solid #dc2626;">
+        <div style="font-size:42px;text-align:center;">🚨</div>
+        <h2 style="font-size:22px;color:#b91c1c;text-align:center;margin:4px 0 10px;font-weight:900;">जरूरी सूचना — अपनी Retailer ID की जानकारी जाँचें</h2>
+        <p style="font-size:14px;color:#334155;line-height:1.75;margin:0 0 14px;">कई Retailer गलत दुकान/नाम, मोबाइल नंबर या Email डालकर ID बनवा लेते हैं। कृपया नीचे दी गई जानकारी ध्यान से जाँचें। <strong>जानकारी गलत होने पर काम शुरू न करें। पहले Admin से सही करवाएँ।</strong></p>
+        <div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:14px;line-height:1.9;color:#7c2d12;font-size:14px;">
+          <div><strong>दुकान / Retailer Name:</strong> <span id="identityCheckName">—</span></div>
+          <div><strong>Login ID:</strong> <span id="identityCheckId">—</span></div>
+          <div><strong>Registered Mobile:</strong> <span id="identityCheckMobile">—</span></div>
+          <div><strong>Email:</strong> <span id="identityCheckEmail">—</span></div>
+        </div>
+        <p style="font-size:13px;color:#991b1b;font-weight:800;line-height:1.65;margin:14px 0;">यदि कोई जानकारी गलत है, तो Logout करें और Admin से सही करवाएँ। सही जानकारी की पुष्टि किए बिना पोर्टल का काम आगे नहीं खुलेगा।</p>
+        <button type="button" onclick="confirmRetailerIdentityDetails()" style="width:100%;background:#15803d;color:#fff;border:0;border-radius:9px;padding:13px 16px;font-size:15px;font-weight:900;cursor:pointer;">✓ मेरी सभी जानकारी सही है — आगे बढ़ें</button>
+        <button type="button" onclick="doLogout()" style="width:100%;margin-top:9px;background:#b91c1c;color:#fff;border:0;border-radius:9px;padding:12px 16px;font-size:15px;font-weight:850;cursor:pointer;">✕ जानकारी गलत है — Logout करें</button>
+      </div>
+    </div>
+
     <div id="retailerWorkingServicesModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.58);z-index:100001;align-items:center;justify-content:center;padding:18px;">
       <div style="width:min(100%,520px);max-height:88vh;overflow:auto;background:#fff;border-radius:18px;padding:24px 22px 20px;box-shadow:0 20px 60px rgba(15,23,42,.28);font-family:inherit;border-top:6px solid #16a34a;">
         <div style="width:54px;height:54px;margin:0 auto 10px;border-radius:50%;background:#dcfce7;color:#15803d;display:flex;align-items:center;justify-content:center;font-size:30px;">✓</div>
@@ -1920,7 +1937,7 @@
         allRetailers[found.accountKey] = found.data;
         setSafeLocalData('all_portal_retailers', allRetailers);
         setSafeLocalData('user_' + found.accountKey, found.data);
-        activeUser = {role:'retailer', id:found.accountKey, name:found.data.name || found.accountKey, mobile:mobile, wallet:Number(found.data.wallet || 0)};
+        activeUser = {role:'retailer', id:found.accountKey, name:found.data.name || found.data.shopName || found.accountKey, mobile:mobile, email:found.data.email || found.data.emailId || found.data.email_id || '', wallet:Number(found.data.wallet || 0)};
         setSafeLocalData('raghu_active_user', activeUser);
         document.getElementById('loginId').value = '';
         document.getElementById('retailerLoginPass').value = '';
@@ -2179,6 +2196,31 @@
     function closeRetailerWarningModal() {
       var modal = document.getElementById('retailerWarningModal');
       if (modal) modal.style.display = 'none';
+      showRetailerIdentityCheck();
+    }
+
+    function showRetailerIdentityCheck() {
+      if (!activeUser || activeUser.role !== 'retailer') return;
+      var fields = {
+        identityCheckName: activeUser.name || 'नाम उपलब्ध नहीं',
+        identityCheckId: activeUser.id || '—',
+        identityCheckMobile: activeUser.mobile || 'मोबाइल उपलब्ध नहीं',
+        identityCheckEmail: activeUser.email || 'ईमेल उपलब्ध नहीं'
+      };
+      Object.keys(fields).forEach(function(id) {
+        var node = document.getElementById(id);
+        if (node) node.textContent = fields[id];
+      });
+      var modal = document.getElementById('retailerIdentityCheckModal');
+      if (modal) modal.style.display = 'flex';
+    }
+
+    function confirmRetailerIdentityDetails() {
+      if (!activeUser || activeUser.role !== 'retailer') return;
+      var modal = document.getElementById('retailerIdentityCheckModal');
+      if (modal) modal.style.display = 'none';
+      activeUser.identityConfirmedAt = Date.now();
+      setSafeLocalData('raghu_active_user', activeUser);
     }
 
     function legacyHandleLoginAction() {
