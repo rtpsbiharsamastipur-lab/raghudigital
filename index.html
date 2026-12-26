@@ -759,7 +759,6 @@
   <!-- Audio Element for Order Alert -->
   <!-- Sound is generated locally so external audio hosting cannot block alerts. -->
   <audio id="orderSoundAlert" preload="none"></audio>
-  <button id="enablePortalAlertsBtn" type="button" onclick="enablePortalAlerts()" style="display:none;position:fixed;right:18px;bottom:18px;z-index:9999;background:#0f766e;color:#fff;border:0;border-radius:24px;padding:11px 16px;font-weight:800;box-shadow:0 4px 14px #0003;cursor:pointer;">🔊 Enable Admin Alarm</button>
 
   <!-- Flashing Notification Bar for Master Admin -->
   <div id="adminNoticeAlert" onclick="openAdminOrdersPanel()">
@@ -2408,9 +2407,41 @@
     }
 
     function unlockPortalAlertAudio() {
-      // Browser audio permission must be granted by a real user click.
-      var btn = document.getElementById('enablePortalAlertsBtn');
-      if (btn && activeUser && activeUser.role === 'admin') btn.style.display = 'block';
+      if (!activeUser || activeUser.role !== 'admin' || portalAlertAudioUnlocked) return;
+      try {
+        var AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!portalAlertAudioContext) portalAlertAudioContext = new AudioCtx();
+        var resumeAttempt = portalAlertAudioContext.resume();
+        if (resumeAttempt && typeof resumeAttempt.then === 'function') {
+          resumeAttempt.then(function() {
+            if (portalAlertAudioContext.state === 'running') portalAlertAudioUnlocked = true;
+          }).catch(function() {});
+        }
+      } catch (err) { console.warn('Alarm audio initialization failed:', err); }
+      // Browsers block sound before a user gesture. Unlock silently on the first
+      // click, tap, or key press anywhere in the portal; no separate alarm button.
+      if (!window.portalAlarmGestureHandlerAdded) {
+        window.portalAlarmGestureHandlerAdded = true;
+        var unlockOnce = function() {
+          if (!activeUser || activeUser.role !== 'admin') return;
+          try {
+            if (!portalAlertAudioContext) {
+              var Ctx = window.AudioContext || window.webkitAudioContext;
+              if (Ctx) portalAlertAudioContext = new Ctx();
+            }
+            if (portalAlertAudioContext) {
+              portalAlertAudioContext.resume().then(function() {
+                portalAlertAudioUnlocked = portalAlertAudioContext.state === 'running';
+              }).catch(function() {});
+            }
+          } catch (err) { console.warn('Alarm audio unlock failed:', err); }
+          document.removeEventListener('pointerdown', unlockOnce, true);
+          document.removeEventListener('keydown', unlockOnce, true);
+        };
+        document.addEventListener('pointerdown', unlockOnce, true);
+        document.addEventListener('keydown', unlockOnce, true);
+      }
     }
 
     function playPortalAlertSound(testOnly) {
