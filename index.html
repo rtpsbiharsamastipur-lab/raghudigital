@@ -919,13 +919,14 @@
         <h2 style="font-size:22px;color:#166534;text-align:center;margin:0 0 7px;font-weight:900;">सभी सेवाएँ चालू हैं</h2>
         <p style="font-size:14px;color:#475569;text-align:center;margin:0 0 18px;">नीचे दी गई सभी सेवाएँ Working Fine हैं।</p>
         <div style="display:grid;grid-template-columns:1fr;gap:9px;">
-          <div style="padding:11px 13px;border:1px solid #bbf7d0;border-radius:9px;background:#f0fdf4;color:#14532d;font-weight:750;">✅ Learning License Exam</div>
+          <div style="padding:11px 13px;border:1px solid #fecaca;border-radius:9px;background:#fef2f2;color:#b91c1c;font-weight:800;">⛔ LL Test — फिलहाल बंद</div>
           <div style="padding:11px 13px;border:1px solid #bbf7d0;border-radius:9px;background:#f0fdf4;color:#14532d;font-weight:750;">✅ Voter Mobile No. Link</div>
           <div style="padding:11px 13px;border:1px solid #bbf7d0;border-radius:9px;background:#f0fdf4;color:#14532d;font-weight:750;">✅ PAN Find</div>
           <div style="padding:11px 13px;border:1px solid #bbf7d0;border-radius:9px;background:#f0fdf4;color:#14532d;font-weight:750;">✅ RC PDF</div>
           <div style="padding:11px 13px;border:1px solid #bbf7d0;border-radius:9px;background:#f0fdf4;color:#14532d;font-weight:750;">✅ DL PDF</div>
-          <div style="padding:11px 13px;border:1px solid #bbf7d0;border-radius:9px;background:#f0fdf4;color:#14532d;font-weight:750;">✅ Ayushman Card PDF Without OTP</div>
+          <div style="padding:11px 13px;border:1px solid #fecaca;border-radius:9px;background:#fef2f2;color:#b91c1c;font-weight:800;">⛔ Ayushman PDF — फिलहाल बंद</div>
           <div style="padding:11px 13px;border:1px solid #bbf7d0;border-radius:9px;background:#f0fdf4;color:#14532d;font-weight:750;">✅ Farmer ID PDF</div>
+          <div style="padding:11px 13px;border:1px solid #bbf7d0;border-radius:9px;background:#f0fdf4;color:#14532d;font-weight:800;">✅ PAN Card Manual PDF — चालू</div>
         </div>
         <button type="button" onclick="closeRetailerWorkingServicesModal()" style="width:100%;margin-top:18px;background:#16a34a;color:#fff;border:0;border-radius:9px;padding:13px 18px;font-size:16px;font-weight:800;cursor:pointer;">OK, आगे बढ़ें</button>
       </div>
@@ -1330,13 +1331,14 @@
           <h3 style="margin:0 0 6px;color:#166534;font-size:18px;font-weight:900;">✅ नीचे दी गई सभी सेवाएँ चालू हैं</h3>
           <p style="margin:0 0 12px;color:#166534;font-size:13px;">फिलहाल निम्नलिखित सेवाएँ Working Fine हैं।</p>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:9px;">
-            <div style="padding:10px 12px;background:#fff;border:1px solid #bbf7d0;border-radius:8px;color:#14532d;font-weight:750;">✅ Learning License Exam</div>
+            <div style="padding:10px 12px;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;color:#b91c1c;font-weight:800;">⛔ LL Test — फिलहाल बंद</div>
             <div style="padding:10px 12px;background:#fff;border:1px solid #bbf7d0;border-radius:8px;color:#14532d;font-weight:750;">✅ Voter Mobile No. Link</div>
             <div style="padding:10px 12px;background:#fff;border:1px solid #bbf7d0;border-radius:8px;color:#14532d;font-weight:750;">✅ PAN Find</div>
             <div style="padding:10px 12px;background:#fff;border:1px solid #bbf7d0;border-radius:8px;color:#14532d;font-weight:750;">✅ RC PDF</div>
             <div style="padding:10px 12px;background:#fff;border:1px solid #bbf7d0;border-radius:8px;color:#14532d;font-weight:750;">✅ DL PDF</div>
-            <div style="padding:10px 12px;background:#fff;border:1px solid #bbf7d0;border-radius:8px;color:#14532d;font-weight:750;">✅ Ayushman Card PDF Without OTP</div>
+            <div style="padding:10px 12px;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;color:#b91c1c;font-weight:800;">⛔ Ayushman PDF — फिलहाल बंद</div>
             <div style="padding:10px 12px;background:#fff;border:1px solid #bbf7d0;border-radius:8px;color:#14532d;font-weight:750;">✅ Farmer ID PDF</div>
+            <div style="padding:10px 12px;background:#fff;border:1px solid #bbf7d0;border-radius:8px;color:#14532d;font-weight:800;">✅ PAN Card Manual PDF — चालू</div>
           </div>
         </section>
         <div role="alert" style="margin:12px 0 18px;padding:16px 18px;border:2px solid #dc2626;border-left:8px solid #b91c1c;border-radius:12px;background:linear-gradient(135deg,#fff1f2,#ffedd5);color:#991b1b;box-shadow:0 5px 16px rgba(185,28,28,.12);">
@@ -2048,7 +2050,7 @@
     }
 
     // Temporarily unavailable services — visible to retailers but ordering and service lists are disabled.
-    var CLOSED_SERVICE_IDS = ['dl_passing', 'll_passing', 'll_print', 'dl_apply'];
+    var CLOSED_SERVICE_IDS = ['dl_passing', 'll_passing', 'll_print', 'dl_apply', 'll_exam', 'ayushman_card_download_without_otp'];
 
     var SERVICE_CATEGORIES = [
       {id:'wallet',name:'Wallet Service',icon:'👛',spriteIndex:0,keys:['wallet','recharge']},
