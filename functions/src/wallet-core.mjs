@@ -26,7 +26,7 @@ export function applyWalletMutation(current, command) {
     ? current.ledger
     : current.ledger && typeof current.ledger === "object"
       ? Object.entries(current.ledger)
-          .filter(([key, value]) => /^(0|[1-9]\\d*)$/.test(key) && value && typeof value === "object")
+          .filter(([key, value]) => /^(0|[1-9]\d*)$/.test(key) && value && typeof value === "object")
           .sort(([a], [b]) => Number(a) - Number(b))
           .map(([, value]) => value)
       : [];
