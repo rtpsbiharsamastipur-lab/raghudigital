@@ -33,7 +33,7 @@ test('same idempotency key cannot be reused for a second operation', () => {
   engine.addRecharge({ id: 'c1', retailerId: 'r1', amountPaise: 5000 });
   engine.approveRecharge('c1', 'shared-key-0001');
   engine.addOrder({ id: 'o1', retailerId: 'r1', amountPaise: 2000 });
-  engine.refundOrder('o1', 'shared-key-0001');
+  assert.throws(() => engine.refundOrder('o1', 'shared-key-0001'), /different operation/);
   assert.equal(engine.getRetailer('r1').balancePaise, 15000);
   assert.equal(engine.getLedger().length, 1);
 });
