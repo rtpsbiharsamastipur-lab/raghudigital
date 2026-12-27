@@ -14,12 +14,14 @@ Run from this directory. Tests cover:
 - Wallet refund/recharge/transfer idempotency and retailer archival.
 - Read-only schema inventory privacy (structure only; no scalar values).
 - Provider API adapter boundaries (HTTPS, same-origin paths, POST idempotency, safe errors).
+- Generic webhook HMAC verification (exact raw bytes, malformed/tampered signatures, secret validation).
 
 ## Modules
 
 - `src/wallet-engine.mjs`: in-memory wallet business-rule reference only.
 - `src/schema-inventory.mjs`: structural inventory for a user-supplied JSON export; no Firebase connection and no writes.
 - `src/provider-client.mjs`: generic server-side HTTPS API adapter foundation. It is not a provider-specific integration and must never be bundled into browser code.
+- `src/webhook-signature.mjs`: generic server-side HMAC-SHA256 webhook signature verifier. Provider-specific signing formats and replay protection must be confirmed before use.
 
 ## Production boundary
 
