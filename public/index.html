@@ -1875,6 +1875,8 @@
     }
 
     async function handleLoginAction() {
+      alert('Staging suraksha jaanch jaari hai. Secure Firebase Authentication configure hone tak login band hai.');
+      return;
       var enteredId = (document.getElementById('loginId').value || '').trim();
       if (!enteredId) { alert('Apni User ID darj karein.'); return; }
       var isAdmin = window.currentLoginMode === 'admin' || enteredId.toLowerCase() === 'admin';
@@ -2236,6 +2238,8 @@
     }
 
     function legacyHandleLoginAction() {
+      alert('Staging suraksha jaanch jaari hai. Secure Firebase Authentication configure hone tak login band hai.');
+      return;
       var u = (document.getElementById('loginId').value || '').trim();
       var p = (document.getElementById('loginPass').value || '').trim();
 
