@@ -32,9 +32,8 @@ async function authenticate(req) {
 }
 
 /**
- * Read-only authenticated API foundation.
- * Retailer identity is taken only from verified Firebase custom claims.
- * No client-provided UID/retailer ID is trusted and no wallet data is mutated.
+ * Authenticated portal API. Retailer identity comes only from verified custom claims.
+ * Wallet writes are admin-only and atomic within one retailer wallet node.
  */
 export const portalApi = onRequest(
   { region: "asia-south1", cors: false, maxInstances: 3, timeoutSeconds: 15 },
@@ -51,7 +50,7 @@ export const portalApi = onRequest(
       res.set("Vary", "Origin");
       return res.status(204).end();
     }
-    if (req.method !== "GET") return sendJson(res, 405, { error: "METHOD_NOT_ALLOWED" }, origin, allowedOrigins);
+    if (!["GET", "POST"].includes(req.method)) return sendJson(res, 405, { error: "METHOD_NOT_ALLOWED" }, origin, allowedOrigins);
 
     const auth = await authenticate(req);
     if (auth.error) return sendJson(res, auth.error[0], { error: auth.error[1] }, origin, allowedOrigins);
@@ -122,6 +121,31 @@ export const portalApi = onRequest(
       } catch {
         return sendJson(res, 500, { error: "WALLET_READ_FAILED" }, origin, allowedOrigins);
       }
+    }
+    const walletMatch = path.match(/^\\/admin\\/wallets\\/([A-Za-z0-9_-]{1,100})\\/mutate$/);
+    if (walletMatch && req.method === "POST") {
+      if (decoded.admin !== true) return sendJson(res, 403, { error: "ADMIN_REQUIRED" }, origin, allowedOrigins);
+      const retailerId = walletMatch[1];
+      const body = req.body && typeof req.body === "object" ? req.body : {};
+      const command = { amountPaise: body.amountPaise, type: body.type, idempotencyKey: body.idempotencyKey, actorUid: decoded.uid, actorRole: "admin", referenceId: body.referenceId, at: new Date().toISOString() };
+      if (typeof command.idempotencyKey !== "string" || !/^[A-Za-z0-9_-]{8,100}$/.test(command.idempotencyKey)) return sendJson(res, 400, { error: "INVALID_IDEMPOTENCY_KEY" }, origin, allowedOrigins);
+      try {
+        const walletRef = getDatabase().ref("wallets/" + retailerId);
+        const result = await walletRef.transaction(current => { if (current === null) return; try { return applyWalletMutation(current, command).state; } catch { return; } }, undefined, false);
+        if (!result.committed) return sendJson(res, 409, { error: "WALLET_TRANSACTION_REJECTED" }, origin, allowedOrigins);
+        const saved = result.snapshot.val();
+        const ledger = Array.isArray(saved.ledger) ? saved.ledger : Object.values(saved.ledger || {});
+        return sendJson(res, 200, { success: true, balancePaise: saved.balancePaise, entry: ledger[ledger.length - 1] || null }, origin, allowedOrigins);
+      } catch { return sendJson(res, 500, { error: "WALLET_TRANSACTION_FAILED" }, origin, allowedOrigins); }
+    }
+    if (path === "/retailer/wallet" && req.method === "GET") {
+      if (decoded.admin === true || typeof decoded.retailerId !== "string" || !decoded.retailerId) return sendJson(res, 403, { error: "RETAILER_CLAIM_REQUIRED" }, origin, allowedOrigins);
+      try {
+        const snapshot = await getDatabase().ref("wallets/" + decoded.retailerId).get();
+        if (!snapshot.exists()) return sendJson(res, 404, { error: "WALLET_NOT_FOUND" }, origin, allowedOrigins);
+        const wallet = snapshot.val();
+        return sendJson(res, 200, { balancePaise: wallet.balancePaise ?? 0, ledger: wallet.ledger ?? [] }, origin, allowedOrigins);
+      } catch { return sendJson(res, 500, { error: "WALLET_READ_FAILED" }, origin, allowedOrigins); }
     }
     return sendJson(res, 404, { error: "NOT_FOUND" }, origin, allowedOrigins);
   }
