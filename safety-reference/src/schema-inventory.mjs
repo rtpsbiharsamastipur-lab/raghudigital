@@ -1,8 +1,14 @@
 /**
  * Read-only structural inventory for a user-provided Firebase JSON export.
- * Never prints field values, IDs, emails, phone numbers, tokens, or credentials.
+ * Never prints field values, personal identifiers used as object keys, or credentials.
  * This utility does not connect to Firebase or modify the input.
  */
+
+function safeKey(key) {
+  // Firebase collections often use phone numbers, emails, or account IDs as keys.
+  if (/^\d{8,}$/.test(key) || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(key)) return "[redacted-key]";
+  return key;
+}
 
 function describe(value, path, out) {
   if (Array.isArray(value)) {
@@ -15,8 +21,11 @@ function describe(value, path, out) {
   }
   if (value !== null && typeof value === "object") {
     const keys = Object.keys(value).sort();
-    out.push({ path, type: "object", keyCount: keys.length, keys });
-    for (const key of keys) describe(value[key], path ? path + "." + key : key, out);
+    out.push({ path, type: "object", keyCount: keys.length, keys: keys.map(safeKey) });
+    for (const key of keys) {
+      const segment = safeKey(key);
+      describe(value[key], path ? path + "." + segment : segment, out);
+    }
     return;
   }
   out.push({ path, type: value === null ? "null" : typeof value });
@@ -26,7 +35,7 @@ function shapeOf(value) {
   if (Array.isArray(value)) return "array";
   if (value === null) return "null";
   if (typeof value !== "object") return typeof value;
-  return "object{" + Object.keys(value).sort().join(",") + "}";
+  return "object{" + Object.keys(value).map(safeKey).sort().join(",") + "}";
 }
 
 export function createSchemaInventory(input) {
@@ -34,7 +43,7 @@ export function createSchemaInventory(input) {
   describe(input, "$", entries);
   return {
     generatedAt: new Date().toISOString(),
-    privacy: "Structure only; scalar values are intentionally omitted.",
+    privacy: "Structure only; scalar values and personal identifier keys are intentionally omitted.",
     entries
   };
 }
