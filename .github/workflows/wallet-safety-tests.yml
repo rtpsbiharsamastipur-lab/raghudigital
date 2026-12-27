@@ -30,8 +30,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Run isolated reference tests
-        working-directory: safety-reference
+      - name: Run isolated reference and backend tests
         run: node --test safety-reference/test/*.mjs functions/test/*.mjs
       - name: Check backend package syntax
         working-directory: functions
