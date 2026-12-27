@@ -1,7 +1,7 @@
 /**
  * Pure wallet ledger transaction core.
- * This function is intentionally storage-agnostic and is not yet wired to Firebase.
- * Call it only inside a trusted server-side transaction after validating actor and target.
+ * Storage-agnostic transaction core used by the authenticated Firebase wallet API.
+ * Call only inside a trusted server-side database transaction after validating actor and target.
  * Amounts are integer paise; ledger is append-only; idempotency is enforced per wallet.
  */
 const CREDIT_TYPES = new Set(["CREDIT", "REFUND", "RECHARGE_APPROVAL"]);
