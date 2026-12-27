@@ -1465,8 +1465,8 @@
       databaseURL: "https://raghudigital-staging-default-rtdb.asia-southeast1.firebasedatabase.app",
       projectId: "raghudigital-staging",
       storageBucket: "raghudigital-staging.firebasestorage.app",
-      messagingSenderId: "AIzaSyC3BCn4HG53L8IpX1HHRGrVO9E4dfZlduw",
-      appId: "AIzaSyC3BCn4HG53L8IpX1HHRGrVO9E4dfZlduw",
+      messagingSenderId: "831703159627",
+      appId: "1:831703159627:web:fd8ddac2ebc694f2344ece",
       measurementId: "G-QCV6RXV1JT"
     };
     if (window.firebase && !firebase.apps.length) firebase.initializeApp(firebaseConfig);
@@ -1875,7 +1875,33 @@
     }
 
     async function handleLoginAction() {
-      alert('Staging suraksha jaanch jaari hai. Secure Firebase Authentication configure hone tak login band hai.');
+      var isAdminMode = window.currentLoginMode === 'admin';
+      if (!isAdminMode) {
+        alert('Retailer login abhi staging par band hai. Secure retailer authentication aur data migration test hone ke baad enable hoga.');
+        return;
+      }
+      var adminPassword = (document.getElementById('adminLoginPass').value || '');
+      if (!adminPassword) { alert('Admin password darj karein.'); return; }
+      if (!phoneAuth) { alert('Firebase Authentication load nahi hua. Page refresh karke dobara koshish karein.'); return; }
+      var loginButton = document.getElementById('btnSignIn');
+      if (loginButton) { loginButton.disabled = true; loginButton.textContent = 'Secure login check ho raha hai...'; }
+      try {
+        var credential = await phoneAuth.signInWithEmailAndPassword('rtpsbiharsamastipur@gmail.com', adminPassword);
+        var tokenInfo = await credential.user.getIdTokenResult(true);
+        if (credential.user.email !== 'rtpsbiharsamastipur@gmail.com' || tokenInfo.claims.admin !== true) {
+          await phoneAuth.signOut();
+          alert('Admin account verify hua, lekin server-side admin permission abhi set nahi hai. Dashboard access nahi diya gaya.');
+          return;
+        }
+        activeUser = { role: 'admin', id: credential.user.uid, name: 'Staging Admin', email: credential.user.email };
+        setSafeLocalData('raghu_active_user', activeUser);
+        alert('Secure Admin Authentication safal. Staging data access agle security setup ke baad enable hoga.');
+      } catch (error) {
+        console.error('Staging admin authentication failed:', error);
+        alert(error && error.code === 'auth/invalid-credential' ? 'Email ya password galat hai.' : 'Admin login nahi hua. Firebase Authentication settings check karein.');
+      } finally {
+        if (loginButton) { loginButton.disabled = false; loginButton.textContent = 'Admin Login करें'; }
+      }
       return;
       var enteredId = (document.getElementById('loginId').value || '').trim();
       if (!enteredId) { alert('Apni User ID darj karein.'); return; }
