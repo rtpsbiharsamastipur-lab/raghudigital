@@ -1786,24 +1786,15 @@
     }
 
     window.addEventListener('DOMContentLoaded', function() {
-      cleanupExpiredAdminPdfResults();
-      try {
-        var saved = getSafeLocalData("raghu_active_user");
-        if (saved && saved.id) {
-          activeUser = saved;
-          openDashboardPanel();
-          var serviceDeepLink = new URLSearchParams(window.location.search).has('openServiceForm') || new URLSearchParams(window.location.search).has('openServiceList');
-          if (!serviceDeepLink) showLoginSuccess();
-          handleServicePageDeepLink();
-        } else {
-          showRegister(false);
-        }
-      } catch(e) {
-        showRegister(false);
-      }
+      // Fail closed: never restore a dashboard from browser localStorage alone.
+      // The legacy cleanup routine also performs unauthenticated database writes,
+      // so it remains disabled until the authenticated backend is connected.
+      try { localStorage.removeItem("raghu_active_user"); } catch(e) {}
+      activeUser = null;
+      showRegister(false);
 
-      // Refresh alerts every 60 seconds; the Admin alarm is enabled with the button after login.
-      setInterval(syncPortalState, 60000);
+      // Do not start data polling while there is no verified portal session.
+      // Authenticated dashboard restoration will be enabled with the secured data API.
     });
 
     var loginConfirmationResult = null;
@@ -1895,9 +1886,10 @@
           alert('Admin account verify hua, lekin server-side admin permission abhi set nahi hai. Dashboard access nahi diya gaya.');
           return;
         }
+        // Keep the verified identity in memory only. Do not persist an admin
+        // dashboard session in localStorage before database authorization is ready.
         activeUser = { role: 'admin', id: credential.user.uid, name: 'Staging Admin', email: credential.user.email };
-        setSafeLocalData('raghu_active_user', activeUser);
-        alert('Secure Admin Authentication safal. Staging data access agle security setup ke baad enable hoga.');
+        alert('Admin Authentication safal. Dashboard data access Database Rules aur authenticated API connect hone ke baad enable hoga.');
       } catch (error) {
         console.error('Staging admin authentication failed:', error);
         alert(error && error.code === 'auth/invalid-credential' ? 'Email ya password galat hai.' : 'Admin login nahi hua. Firebase Authentication settings check karein.');
