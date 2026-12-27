@@ -40,3 +40,27 @@ test("rejects non-admin, archived wallets, and invalid amounts", () => {
   assert.throws(() => applyWalletMutation({ ...base, archived: true }, cmd()), /RETAILER_ARCHIVED/);
   assert.throws(() => applyWalletMutation(base, cmd({ amountPaise: 1.5 })), /INVALID_AMOUNT_PAISE/);
 });
+
+test("preserves Firebase Realtime Database numeric-key ledger objects", () => {
+  const firebaseWallet = {
+    balancePaise: 12500,
+    ledger: {
+      "0": { idempotencyKey: "old-key-0001", type: "CREDIT", amountPaise: 2500, balanceAfterPaise: 12500, referenceId: "old-order", actorUid: "admin-uid", at: "2026-12-26T00:00:00.000Z" }
+    },
+    idempotency: {},
+    archived: false
+  };
+  const result = applyWalletMutation(firebaseWallet, cmd({ idempotencyKey: "new-key-0002", referenceId: "new-order" }));
+  assert.equal(result.state.ledger.length, 2);
+  assert.equal(result.state.ledger[0].idempotencyKey, "old-key-0001");
+  assert.equal(result.state.ledger[1].idempotencyKey, "new-key-0002");
+});
+
+test("replayed Firebase wallet mutation returns the original entry", () => {
+  const first = applyWalletMutation(base, cmd());
+  const firebaseShape = { ...first.state, ledger: { "0": first.state.ledger[0] } };
+  const replay = applyWalletMutation(firebaseShape, cmd());
+  assert.equal(replay.replayed, true);
+  assert.equal(replay.entry.idempotencyKey, "request-0001");
+  assert.equal(replay.state.balancePaise, 12500);
+});
