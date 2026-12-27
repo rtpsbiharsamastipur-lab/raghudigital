@@ -1,4 +1,4 @@
-name: Wallet safety reference tests
+name: Wallet and API safety reference tests
 
 on:
   push:
@@ -19,7 +19,7 @@ permissions:
   contents: read
 
 jobs:
-  wallet-reference-tests:
+  reference-tests:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -28,6 +28,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Run isolated wallet safety tests
+      - name: Run isolated reference tests
         working-directory: safety-reference
         run: node --test
