@@ -73,6 +73,22 @@ export const portalApi = onRequest(
       return sendJson(res, 200, { status: "ok", auth: "verified", walletMutations: "staging-schema-required" }, origin, allowedOrigins);
     }
 
+    if (path === "/admin/retailers" && req.method === "GET") {
+      if (decoded.admin !== true) return sendJson(res, 403, { error: "ADMIN_REQUIRED" }, origin, allowedOrigins);
+      const pageToken = typeof req.query?.pageToken === "string" ? req.query.pageToken : undefined;
+      try {
+        const page = await getAuth().listUsers(1000, pageToken);
+        const { toRetailerAdminRecord } = await import("./src/retailer-core.mjs");
+        const retailers = page.users.map(toRetailerAdminRecord).filter(Boolean);
+        return sendJson(res, 200, {
+          retailers,
+          nextPageToken: page.pageToken || null
+        }, origin, allowedOrigins);
+      } catch {
+        return sendJson(res, 500, { error: "RETAILER_LIST_FAILED" }, origin, allowedOrigins);
+      }
+    }
+
     if (path === "/admin/retailers/provision" && req.method === "POST") {
       if (decoded.admin !== true) return sendJson(res, 403, { error: "ADMIN_REQUIRED" }, origin, allowedOrigins);
       let input;
