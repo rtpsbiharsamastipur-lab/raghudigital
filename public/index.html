@@ -1858,7 +1858,9 @@
     }
 
     function toggleAdminLoginFields() {
-      var isAdmin = (document.getElementById('loginId').value || '').trim().toLowerCase() === 'admin';
+      // Keep the selected login mode stable while the user types an email address.
+      // Admin authentication uses Firebase email/password, not the legacy "admin" username.
+      var isAdmin = window.currentLoginMode === 'admin';
       var group = document.getElementById('adminPasswordGroup');
       var retailerGroup = document.getElementById('retailerPasswordGroup');
       var btn = document.getElementById('btnSignIn');
