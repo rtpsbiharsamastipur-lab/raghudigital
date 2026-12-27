@@ -37,3 +37,16 @@ export function validateRetailerActivationTarget(userRecord, retailerId) {
   if (userRecord.disabled !== true) throw new Error("RETAILER_NOT_PENDING_ACTIVATION");
   return true;
 }
+
+export function toRetailerAdminRecord(userRecord) {
+  const retailerId = userRecord?.customClaims?.retailerId;
+  if (typeof retailerId !== "string" || !RETAILER_ID.test(retailerId)) return null;
+  return {
+    uid: userRecord.uid,
+    retailerId,
+    email: typeof userRecord.email === "string" ? userRecord.email : null,
+    displayName: typeof userRecord.displayName === "string" ? userRecord.displayName : "",
+    disabled: userRecord.disabled === true,
+    status: userRecord.disabled === true ? "PENDING_ACTIVATION" : "ACTIVE"
+  };
+}
