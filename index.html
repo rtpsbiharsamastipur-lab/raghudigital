@@ -1510,16 +1510,16 @@ button:hover,.btn-submit:hover,.c-btn:hover,.btn-open:hover,.btn-action-small:ho
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script>
-    var FIREBASE_URL = "https://raghudigital-b685f-default-rtdb.firebaseio.com";
+    var FIREBASE_URL = "https://raghudigital-staging-default-rtdb.asia-southeast1.firebasedatabase.app";
     var firebaseConfig = {
-      apiKey: "AIzaSyBwdCqnKvmqoHqGzrpBF0XYbNJ_xIGr26M",
-      authDomain: "raghudigital-b685f.firebaseapp.com",
-      databaseURL: "https://raghudigital-b685f-default-rtdb.firebaseio.com",
-      projectId: "raghudigital-b685f",
-      storageBucket: "raghudigital-b685f.firebasestorage.app",
-      messagingSenderId: "581047177981",
-      appId: "1:581047177981:web:13bab8a9bf921d57af2494",
-      measurementId: "G-7DJ8QZMZRC"
+      apiKey: "AIzaSyC3BCn4HG53L8IpX1HHRGrVO9E4dfZlduw",
+      authDomain: "raghudigital-staging.firebaseapp.com",
+      databaseURL: "https://raghudigital-staging-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "raghudigital-staging",
+      storageBucket: "raghudigital-staging.firebasestorage.app",
+      messagingSenderId: "831703159627",
+      appId: "1:831703159627:web:fd8ddac2ebc694f2344ece",
+      measurementId: "G-QCV6RXV1JT"
     };
     if (window.firebase && !firebase.apps.length) firebase.initializeApp(firebaseConfig);
     var phoneAuth = window.firebase ? firebase.auth() : null;
@@ -1898,19 +1898,19 @@ button:hover,.btn-submit:hover,.c-btn:hover,.btn-open:hover,.btn-action-small:ho
       window.currentLoginMode = 'admin';
       var id = document.getElementById('loginId');
       id.value = '';
-      id.placeholder = 'Apni Admin ID darj karein';
+      id.placeholder = 'Admin Email ID darj karein';
       document.getElementById('adminPasswordGroup').style.display = 'block';
       document.getElementById('retailerPasswordGroup').style.display = 'none';
       document.getElementById('loginOtpBox').style.display = 'none';
       document.getElementById('btnSignIn').textContent = 'Admin Login करें';
-      document.getElementById('loginModeSubtitle').textContent = 'Admin: अपनी Admin ID और password दर्ज करें।';
+      document.getElementById('loginModeSubtitle').textContent = 'Admin: Firebase में registered email और password दर्ज करें।';
       document.getElementById('chooseAdminLogin').style.cssText = 'border:2px solid #7c3aed;background:#7c3aed;color:#fff;border-radius:10px;padding:13px 8px;font-size:15px;font-weight:700;cursor:pointer;';
       document.getElementById('chooseRetailerLogin').style.cssText = 'border:2px solid #cbd5e1;background:#f8fafc;color:#334155;border-radius:10px;padding:13px 8px;font-size:15px;font-weight:700;cursor:pointer;';
       document.getElementById('adminLoginPass').focus();
     }
 
     function toggleAdminLoginFields() {
-      var isAdmin = (document.getElementById('loginId').value || '').trim().toLowerCase() === 'admin';
+      var isAdmin = window.currentLoginMode === 'admin';
       var group = document.getElementById('adminPasswordGroup');
       var retailerGroup = document.getElementById('retailerPasswordGroup');
       var btn = document.getElementById('btnSignIn');
@@ -1934,13 +1934,37 @@ button:hover,.btn-submit:hover,.c-btn:hover,.btn-open:hover,.btn-action-small:ho
       if (isAdmin) {
         var adminPass = document.getElementById('adminLoginPass').value || '';
         if (!adminPass) { alert('Admin password darj karein.'); return; }
-        if (enteredId.toLowerCase() !== 'admin') {
-          alert('Admin login abhi sirf "admin" ID se supported hai.'); return;
+        var adminBtn = document.getElementById('btnSignIn');
+        if (adminBtn) { adminBtn.disabled = true; adminBtn.textContent = 'Secure Admin Login...'; }
+        try {
+          if (!window.firebase || !firebase.auth) throw new Error('Firebase Authentication load nahi hua. Page refresh karein.');
+          var credential = await firebase.auth().signInWithEmailAndPassword(enteredId, adminPass);
+          var tokenInfo = await credential.user.getIdTokenResult(true);
+          if (!tokenInfo.claims || tokenInfo.claims.admin !== true) {
+            await firebase.auth().signOut();
+            throw new Error('Is account ko Admin permission nahi mili. Firebase Admin Claim check karein.');
+          }
+          activeUser = {
+            role: 'admin',
+            id: credential.user.uid,
+            name: credential.user.email || 'Portal Admin',
+            email: credential.user.email || '',
+            mobile: '',
+            wallet: 0
+          };
+          setSafeLocalData('raghu_active_user', activeUser);
+          openDashboardPanel();
+          showLoginSuccess();
+        } catch (err) {
+          console.error('Secure admin login failed:', err);
+          var message = err && err.code === 'auth/invalid-credential'
+            ? 'Email ya password galat hai.'
+            : (err && err.message ? err.message : 'Admin login nahi ho saka.');
+          alert(message);
+        } finally {
+          if (adminBtn) { adminBtn.disabled = false; adminBtn.textContent = 'Admin Login करें'; }
         }
-        if (adminPass !== 'admin123') { alert('Admin password galat hai.'); return; }
-        activeUser = { role:'admin', id:'admin', name:'Master Admin (Raghu Baba)', mobile:'8207827581', wallet:99999 };
-        setSafeLocalData('raghu_active_user', activeUser);
-        openDashboardPanel(); showLoginSuccess(); return;
+        return;
       }
 
       var retailerPass = document.getElementById('retailerLoginPass').value || '';

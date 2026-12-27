@@ -1,0 +1,37 @@
+name: Wallet and API safety reference tests
+
+on:
+  push:
+    branches:
+      - ai-portal-upgrade-2026-12-27
+    paths:
+      - "safety-reference/**"
+      - "functions/**"
+      - "PAN_API_SANDBOX_SETUP.md"
+      - ".github/workflows/wallet-safety-tests.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "safety-reference/**"
+      - ".github/workflows/wallet-safety-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reference-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run isolated reference and backend tests
+        run: node --test safety-reference/test/*.mjs functions/test/*.mjs
+      - name: Check backend package syntax
+        working-directory: functions
+        run: node --check index.js
