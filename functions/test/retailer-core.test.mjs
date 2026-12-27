@@ -34,3 +34,16 @@ test("activation only accepts disabled account with matching retailer claim", as
   assert.throws(() => validateRetailerActivationTarget({ disabled: false, customClaims: { retailerId: "retailer_001" } }, "retailer_001"), /RETAILER_NOT_PENDING_ACTIVATION/);
   assert.throws(() => validateRetailerActivationTarget({ disabled: true, customClaims: { retailerId: "other_001" } }, "retailer_001"), /RETAILER_ID_MISMATCH/);
 });
+
+test("admin retailer listing exposes only mapped retailer accounts and safe fields", async () => {
+  const { toRetailerAdminRecord } = await import("../src/retailer-core.mjs");
+  assert.deepEqual(toRetailerAdminRecord({
+    uid: "uid-123", email: "shop@example.com", displayName: "Shop",
+    disabled: true, customClaims: { retailerId: "retailer_001", admin: true },
+    passwordHash: "must-not-leak", tokensValidAfterTime: "secret"
+  }), {
+    uid: "uid-123", retailerId: "retailer_001", email: "shop@example.com",
+    displayName: "Shop", disabled: true, status: "PENDING_ACTIVATION"
+  });
+  assert.equal(toRetailerAdminRecord({ uid: "admin-uid", customClaims: { admin: true } }), null);
+});
