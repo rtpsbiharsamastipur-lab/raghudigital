@@ -53,7 +53,7 @@ export class WalletEngine {
 
   refundOrder(orderId, idempotencyKey, at = new Date().toISOString()) {
     this.#requireKey(idempotencyKey);
-    if (this.#idempotency.has(idempotencyKey)) return clone(this.#idempotency.get(idempotencyKey));
+    if (this.#idempotency.has(idempotencyKey)) return this.#repeatOrReject(idempotencyKey, 'ORDER_REFUND', orderId);
     const order = this.#orders.get(orderId);
     if (!order) throw new Error('order not found');
     if (order.status !== 'Pending' && order.status !== 'Delivered') throw new Error('order is not refundable');
@@ -61,27 +61,27 @@ export class WalletEngine {
     const result = this.#applyCredit(retailer, order.amountPaise, 'ORDER_REFUND', orderId, idempotencyKey, at);
     order.status = 'Refunded';
     order.refundedAt = at;
-    this.#idempotency.set(idempotencyKey, result);
+    this.#idempotency.set(idempotencyKey, { fingerprint: `ORDER_REFUND:${orderId}`, result });
     return clone(result);
   }
 
   approveRecharge(rechargeId, idempotencyKey, at = new Date().toISOString()) {
     this.#requireKey(idempotencyKey);
-    if (this.#idempotency.has(idempotencyKey)) return clone(this.#idempotency.get(idempotencyKey));
+    if (this.#idempotency.has(idempotencyKey)) return this.#repeatOrReject(idempotencyKey, 'RECHARGE_APPROVAL', rechargeId);
     const recharge = this.#recharges.get(rechargeId);
     if (!recharge) throw new Error('recharge not found');
     if (recharge.status !== 'Pending') throw new Error('recharge is not pending');
     const retailer = this.#requireRetailer(recharge.retailerId);
     const result = this.#applyCredit(retailer, recharge.amountPaise, 'RECHARGE_APPROVAL', rechargeId, idempotencyKey, at);
     recharge.status = 'Approved';
-    this.#idempotency.set(idempotencyKey, result);
+    this.#idempotency.set(idempotencyKey, { fingerprint: `RECHARGE_APPROVAL:${rechargeId}`, result });
     return clone(result);
   }
 
   transfer({ fromId, toId, amountPaise, idempotencyKey, at = new Date().toISOString() }) {
     assertAmount(amountPaise);
     this.#requireKey(idempotencyKey);
-    if (this.#idempotency.has(idempotencyKey)) return clone(this.#idempotency.get(idempotencyKey));
+    if (this.#idempotency.has(idempotencyKey)) return this.#repeatOrReject(idempotencyKey, 'TRANSFER', `${fromId}:${toId}:${amountPaise}`);
     if (fromId === toId) throw new Error('source and destination must differ');
     const from = this.#requireRetailer(fromId);
     const to = this.#requireRetailer(toId);
@@ -91,7 +91,7 @@ export class WalletEngine {
     to.balancePaise += amountPaise;
     const result = { idempotencyKey, fromId, toId, amountPaise, type: 'TRANSFER', at };
     this.#ledger.push(Object.freeze(clone(result)));
-    this.#idempotency.set(idempotencyKey, result);
+    this.#idempotency.set(idempotencyKey, { fingerprint: `TRANSFER:${fromId}:${toId}:${amountPaise}`, result });
     return clone(result);
   }
 
@@ -103,6 +103,12 @@ export class WalletEngine {
   }
   getLedger() { return clone(this.#ledger); }
 
+  #repeatOrReject(key, type, reference) {
+    const prior = this.#idempotency.get(key);
+    const fingerprint = `${type}:${reference}`;
+    if (prior.fingerprint !== fingerprint) throw new Error('idempotency key already used for a different operation');
+    return clone(prior.result);
+  }
   #applyCredit(retailer, amountPaise, type, referenceId, idempotencyKey, at) {
     retailer.balancePaise += amountPaise;
     const entry = Object.freeze({ idempotencyKey, retailerId: retailer.id, amountPaise, type, referenceId, at });
