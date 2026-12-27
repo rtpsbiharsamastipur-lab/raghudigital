@@ -6,6 +6,8 @@ on:
       - ai-portal-upgrade-2026-12-27
     paths:
       - "safety-reference/**"
+      - "functions/**"
+      - "PAN_API_SANDBOX_SETUP.md"
       - ".github/workflows/wallet-safety-tests.yml"
   pull_request:
     branches:
@@ -30,4 +32,7 @@ jobs:
           node-version: 20
       - name: Run isolated reference tests
         working-directory: safety-reference
-        run: node --test
+        run: node --test safety-reference/test/*.mjs functions/test/*.mjs
+      - name: Check backend package syntax
+        working-directory: functions
+        run: node --check index.js
