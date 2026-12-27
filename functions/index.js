@@ -94,6 +94,23 @@ export const portalApi = onRequest(
       }
     }
 
+    const activationMatch = path.match(/^\\/admin\\/retailers\\/([A-Za-z0-9_-]{3,64})\\/([A-Za-z0-9_-]{1,128})\\/activate$/);
+    if (activationMatch && req.method === "POST") {
+      if (decoded.admin !== true) return sendJson(res, 403, { error: "ADMIN_REQUIRED" }, origin, allowedOrigins);
+      const retailerId = activationMatch[1];
+      const uid = activationMatch[2];
+      try {
+        const user = await getAuth().getUser(uid);
+        const { validateRetailerActivationTarget } = await import("./src/retailer-core.mjs");
+        validateRetailerActivationTarget(user, retailerId);
+        await getAuth().updateUser(uid, { disabled: false });
+        return sendJson(res, 200, { success: true, retailerId, uid, status: "ACTIVE" }, origin, allowedOrigins);
+      } catch (error) {
+        const status = error?.code === "auth/user-not-found" ? 404 : 409;
+        return sendJson(res, status, { error: error?.message || "RETAILER_ACTIVATION_FAILED" }, origin, allowedOrigins);
+      }
+    }
+
     const walletMatch = path.match(/^\/admin\/wallets\/([A-Za-z0-9_-]{1,100})\/mutate$/);
     if (walletMatch && req.method === "POST") {
       if (decoded.admin !== true) return sendJson(res, 403, { error: "ADMIN_REQUIRED" }, origin, allowedOrigins);
