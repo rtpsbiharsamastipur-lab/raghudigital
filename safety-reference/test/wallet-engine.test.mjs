@@ -60,3 +60,44 @@ test('rejects non-integer or non-positive money amounts', () => {
   assert.throws(() => engine.addOrder({ id: 'bad', retailerId: 'r1', amountPaise: 1.5 }), /positive safe integer/);
   assert.throws(() => engine.addRecharge({ id: 'bad2', retailerId: 'r1', amountPaise: 0 }), /positive safe integer/);
 });
+
+test('insufficient transfer leaves both balances and ledger unchanged', () => {
+  const engine = setup();
+  assert.throws(() => engine.transfer({
+    fromId: 'r2', toId: 'r1', amountPaise: 100, idempotencyKey: 'transfer-short-01'
+  }), /insufficient balance/);
+  assert.equal(engine.getRetailer('r2').balancePaise, 0);
+  assert.equal(engine.getRetailer('r1').balancePaise, 10000);
+  assert.equal(engine.getLedger().length, 0);
+});
+
+test('returned ledger snapshots cannot mutate the internal ledger', () => {
+  const engine = setup();
+  engine.addRecharge({ id: 'c1', retailerId: 'r1', amountPaise: 500 });
+  engine.approveRecharge('c1', 'approve-recharge-c1');
+  const snapshot = engine.getLedger();
+  snapshot[0].amountPaise = 999999;
+  snapshot.push({ type: 'FAKE' });
+  assert.equal(engine.getLedger().length, 1);
+  assert.equal(engine.getLedger()[0].amountPaise, 500);
+});
+
+test('transfer retry with the same key does not move money twice', () => {
+  const engine = setup();
+  engine.transfer({ fromId: 'r1', toId: 'r2', amountPaise: 2500, idempotencyKey: 'transfer-retry-01' });
+  engine.transfer({ fromId: 'r1', toId: 'r2', amountPaise: 2500, idempotencyKey: 'transfer-retry-01' });
+  assert.equal(engine.getRetailer('r1').balancePaise, 7500);
+  assert.equal(engine.getRetailer('r2').balancePaise, 2500);
+  assert.equal(engine.getLedger().length, 1);
+});
+
+test('reusing a transfer key with a different amount is rejected', () => {
+  const engine = setup();
+  engine.transfer({ fromId: 'r1', toId: 'r2', amountPaise: 2500, idempotencyKey: 'transfer-key-001' });
+  assert.throws(() => engine.transfer({
+    fromId: 'r1', toId: 'r2', amountPaise: 3000, idempotencyKey: 'transfer-key-001'
+  }), /different operation/);
+  assert.equal(engine.getRetailer('r1').balancePaise, 7500);
+  assert.equal(engine.getRetailer('r2').balancePaise, 2500);
+  assert.equal(engine.getLedger().length, 1);
+});
