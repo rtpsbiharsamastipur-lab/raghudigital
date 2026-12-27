@@ -94,7 +94,7 @@ export const portalApi = onRequest(
       }
     }
 
-    const activationMatch = path.match(/^\\/admin\\/retailers\\/([A-Za-z0-9_-]{3,64})\\/([A-Za-z0-9_-]{1,128})\\/activate$/);
+    const activationMatch = path.match(/^\/admin\/retailers\/([A-Za-z0-9_-]{3,64})\/([A-Za-z0-9_-]{1,128})\/activate$/);
     if (activationMatch && req.method === "POST") {
       if (decoded.admin !== true) return sendJson(res, 403, { error: "ADMIN_REQUIRED" }, origin, allowedOrigins);
       const retailerId = activationMatch[1];
