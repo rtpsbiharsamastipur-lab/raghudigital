@@ -47,3 +47,13 @@ test("admin retailer listing exposes only mapped retailer accounts and safe fiel
   });
   assert.equal(toRetailerAdminRecord({ uid: "admin-uid", customClaims: { admin: true } }), null);
 });
+
+test("wallet provisioning only creates a missing wallet and never overwrites existing data", async () => {
+  const { createWalletIfMissing } = await import("../src/retailer-core.mjs");
+  const created = createWalletIfMissing(null, "retailer_009", "2026-12-27T00:00:00.000Z");
+  assert.equal(created.balancePaise, 0);
+  const existing = { retailerId: "retailer_009", balancePaise: 98765, ledger: [{ id: "keep" }] };
+  assert.equal(createWalletIfMissing(existing, "retailer_009", "2026-12-27T00:00:00.000Z"), undefined);
+  assert.equal(existing.balancePaise, 98765);
+  assert.equal(existing.ledger[0].id, "keep");
+});
