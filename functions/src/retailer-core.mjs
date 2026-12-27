@@ -1,5 +1,5 @@
 const RETAILER_ID = /^[A-Za-z0-9_-]{3,64}$/;
-const EMAIL = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/;
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export function validateRetailerProvisionInput(input) {
   if (!input || typeof input !== "object" || Array.isArray(input)) throw new TypeError("INVALID_BODY");
