@@ -50,3 +50,12 @@ export function toRetailerAdminRecord(userRecord) {
     status: userRecord.disabled === true ? "PENDING_ACTIVATION" : "ACTIVE"
   };
 }
+
+/**
+ * RTDB transaction updater: create only an absent wallet. Existing records are
+ * returned unchanged so onboarding can never reset an existing balance/ledger.
+ */
+export function createWalletIfMissing(current, retailerId, createdAt) {
+  if (current !== null && current !== undefined) return undefined;
+  return createInitialWallet(retailerId, createdAt);
+}
