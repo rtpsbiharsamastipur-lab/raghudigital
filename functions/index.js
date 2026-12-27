@@ -2,7 +2,7 @@ import { initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { getDatabase } from "firebase-admin/database";
 import { applyWalletMutation } from "./src/wallet-core.mjs";
-import { validateRetailerProvisionInput } from "./src/retailer-core.mjs";
+import { validateRetailerProvisionInput, createWalletIfMissing } from "./src/retailer-core.mjs";
 import { defineSecret, defineString } from "firebase-functions/params";
 import { onRequest } from "firebase-functions/v2/https";
 import { createPanHandler } from "./src/pan-handler.mjs";
@@ -98,10 +98,21 @@ export const portalApi = onRequest(
       try {
         created = await getAuth().createUser({ email: input.email, displayName: input.displayName, disabled: true });
         await getAuth().setCustomUserClaims(created.uid, { retailerId: input.retailerId });
+        const walletRef = getDatabase().ref(`wallets/${input.retailerId}`);
+        const walletResult = await walletRef.transaction(current =>
+          createWalletIfMissing(current, input.retailerId, new Date().toISOString()),
+          undefined,
+          false
+        );
+        if (!walletResult.committed) {
+          await getAuth().deleteUser(created.uid);
+          return sendJson(res, 409, { error: "RETAILER_WALLET_ALREADY_EXISTS" }, origin, allowedOrigins);
+        }
         return sendJson(res, 201, {
           success: true, retailerId: input.retailerId, uid: created.uid,
           status: "PENDING_ACTIVATION",
-          message: "Account created disabled. Set a password and activate it through the approved admin onboarding process."
+          walletInitialized: true,
+          message: "Account created disabled with a zero-balance wallet. Set a password and activate it through the approved admin onboarding process."
         }, origin, allowedOrigins);
       } catch (error) {
         if (created?.uid) { try { await getAuth().deleteUser(created.uid); } catch {} }
