@@ -58,7 +58,7 @@
 
   <section class="admin-preview" id="retailers">
    <div class="panel-head"><h3>♙ Retailer Network · Admin</h3><span id="retailerApiStatus">Disconnected · Preview data only</span></div>
-   <div class="admin-tools"><button class="admin-btn" id="connectRetailerApi" type="button">Connect Secure Admin API</button><span class="admin-note" id="retailerApiMessage" role="status">Connection तभी चलेगा जब Hosting पर PORTAL_API_CONFIG और Firebase Auth token provider configure होगा।</span></div>
+   <div class="admin-tools"><input id="adminEmail" type="email" autocomplete="username" placeholder="Admin email" aria-label="Admin email"><input id="adminPassword" type="password" autocomplete="current-password" placeholder="Admin password" aria-label="Admin password"><button class="admin-btn secondary" id="adminSignIn" type="button">Admin Sign In</button><button class="admin-btn" id="connectRetailerApi" type="button">Connect Secure Admin API</button><span class="admin-note" id="retailerApiMessage" role="status">Connection तभी चलेगा जब Hosting पर PORTAL_API_CONFIG और Firebase Auth token provider configure होगा।</span></div>
    <div class="admin-grid">
     <article class="panel">
      <div class="admin-tools"><input class="search" id="retailerSearch" placeholder="Search retailer ID, name or email" oninput="filterRetailerRows()"><button class="admin-btn secondary" onclick="resetRetailerSearch()">Reset</button></div>
