@@ -57,7 +57,8 @@
   </section>
 
   <section class="admin-preview" id="retailers">
-   <div class="panel-head"><h3>♙ Retailer Network · Admin Preview</h3><span>Sample data only · API not connected</span></div>
+   <div class="panel-head"><h3>♙ Retailer Network · Admin</h3><span id="retailerApiStatus">Disconnected · Preview data only</span></div>
+   <div class="admin-tools"><button class="admin-btn" id="connectRetailerApi" type="button">Connect Secure Admin API</button><span class="admin-note" id="retailerApiMessage" role="status">Connection तभी चलेगा जब Hosting पर PORTAL_API_CONFIG और Firebase Auth token provider configure होगा।</span></div>
    <div class="admin-grid">
     <article class="panel">
      <div class="admin-tools"><input class="search" id="retailerSearch" placeholder="Search retailer ID, name or email" oninput="filterRetailerRows()"><button class="admin-btn secondary" onclick="resetRetailerSearch()">Reset</button></div>
@@ -65,17 +66,17 @@
       <tr data-search="retailer 001 demo shop demo@example.com"><td><b>Demo Shop</b><br><small>retailer_001</small></td><td>demo@example.com</td><td><span class="pill pending">Pending</span></td><td><button class="admin-btn secondary" onclick="previewActivate(this)">Activate</button></td></tr>
       <tr data-search="retailer 002 sample center sample@example.com"><td><b>Sample Center</b><br><small>retailer_002</small></td><td>sample@example.com</td><td><span class="pill active">Active</span></td><td><button class="admin-btn secondary" disabled>Active</button></td></tr>
      </tbody></table></div>
-     <div class="admin-note">यह केवल UI demonstration है। Activate बटन कोई Firebase Account या वास्तविक Retailer सक्रिय नहीं करता।</div>
+     <div class="admin-note">Live mode में सूची verified Admin API से आएगी। Disconnected mode में नीचे का sample data केवल demonstration है।</div>
     </article>
     <article class="panel">
-     <div class="panel-head"><h3>＋ Add Retailer · Preview Form</h3><span>Demo only</span></div>
-     <form class="form-grid" onsubmit="previewAddRetailer(event)">
+     <div class="panel-head"><h3>＋ Add Retailer</h3><span>Secure API required</span></div>
+     <form class="form-grid" onsubmit="submitRetailerProvision(event)">
       <label>Retailer ID<input id="demoRetailerId" required pattern="[A-Za-z0-9_-]{3,64}" placeholder="retailer_003"></label>
       <label>Retailer Name<input id="demoRetailerName" required maxlength="100" placeholder="Shop / Center Name"></label>
       <label>Email Address<input id="demoRetailerEmail" required type="email" maxlength="254" placeholder="retailer@example.com"></label>
-      <button class="admin-btn" type="submit">Preview Add Retailer</button>
+      <button class="admin-btn" type="submit">Create Pending Retailer</button>
      </form>
-     <div class="admin-note" id="retailerFormMessage" role="status">Submit करने पर केवल इस पेज की अस्थायी Demo List बदलेगी। कोई Account नहीं बनेगा।</div>
+     <div class="admin-note" id="retailerFormMessage" role="status">API कनेक्ट होने के बाद ही Firebase Auth में disabled Pending Account बनाया जाएगा।</div>
     </article>
    </div>
   </section>
