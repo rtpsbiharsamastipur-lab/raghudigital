@@ -1,6 +1,6 @@
-# Wallet safety reference module
+# Safety reference modules
 
-This is an isolated, in-memory reference implementation for the RAGHU BABA ONLINE SERVICE upgrade. It is deliberately not imported by `index.html` and does not connect to Firebase, payment providers, authentication, or production records.
+These modules are isolated reference implementations for the RAGHU BABA ONLINE SERVICE upgrade. They are not imported by `index.html`, do not connect to Firebase, and do not access production records.
 
 ## Run tests
 
@@ -10,8 +10,17 @@ Requires Node.js 18 or newer:
 node --test
 ```
 
-Run from this directory. The tests cover refund/recharge idempotency, retailer archiving without deleting history, transfers, and money validation.
+Run from this directory. Tests cover:
+- Wallet refund/recharge/transfer idempotency and retailer archival.
+- Read-only schema inventory privacy (structure only; no scalar values).
+- Provider API adapter boundaries (HTTPS, same-origin paths, POST idempotency, safe errors).
+
+## Modules
+
+- `src/wallet-engine.mjs`: in-memory wallet business-rule reference only.
+- `src/schema-inventory.mjs`: structural inventory for a user-supplied JSON export; no Firebase connection and no writes.
+- `src/provider-client.mjs`: generic server-side HTTPS API adapter foundation. It is not a provider-specific integration and must never be bundled into browser code.
 
 ## Production boundary
 
-This module demonstrates expected business rules only. JavaScript memory state is not durable or safe for multi-user production. Before production use, implement equivalent logic in a trusted server environment and a database transaction; authenticate and authorize every operation; use durable unique idempotency keys; add audit metadata and concurrency tests; and verify backup/restore. No live Firebase data or rules were changed.
+These modules are not durable or safe for multi-user production. Before production use, implement equivalent logic in a trusted server environment and a database transaction; authenticate and authorize every operation; use durable unique idempotency keys; add audit metadata and concurrency tests; and verify backup/restore. Provider-specific APIs require official documentation, authorization, sandbox testing, and server-side secrets. No live Firebase data or rules were changed.
