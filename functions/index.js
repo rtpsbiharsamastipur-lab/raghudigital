@@ -72,7 +72,7 @@ export const portalApi = onRequest(
       return sendJson(res, 200, { status: "ok", auth: "verified", walletMutations: "staging-schema-required" }, origin, allowedOrigins);
     }
 
-    const walletMatch = path.match(/^\\/admin\\/wallets\\/([A-Za-z0-9_-]{1,100})\\/mutate$/);
+    const walletMatch = path.match(/^\/admin\/wallets\/([A-Za-z0-9_-]{1,100})\/mutate$/);
     if (walletMatch && req.method === "POST") {
       if (decoded.admin !== true) return sendJson(res, 403, { error: "ADMIN_REQUIRED" }, origin, allowedOrigins);
       const retailerId = walletMatch[1];
