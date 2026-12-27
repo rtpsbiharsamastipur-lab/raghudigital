@@ -18,3 +18,19 @@ test("rejects arrays and non-object request bodies", () => {
   assert.throws(() => validateRetailerProvisionInput([]), /INVALID_BODY/);
   assert.throws(() => validateRetailerProvisionInput(null), /INVALID_BODY/);
 });
+
+test("creates a zero-balance wallet schema without overwriting retailer data", async () => {
+  const { createInitialWallet } = await import("../src/retailer-core.mjs");
+  assert.deepEqual(createInitialWallet("retailer_001", "2026-12-27T00:00:00.000Z"), {
+    retailerId: "retailer_001", balancePaise: 0, archived: false,
+    createdAt: "2026-12-27T00:00:00.000Z", updatedAt: "2026-12-27T00:00:00.000Z",
+    ledger: [], idempotency: {}
+  });
+});
+
+test("activation only accepts disabled account with matching retailer claim", async () => {
+  const { validateRetailerActivationTarget } = await import("../src/retailer-core.mjs");
+  assert.equal(validateRetailerActivationTarget({ disabled: true, customClaims: { retailerId: "retailer_001" } }, "retailer_001"), true);
+  assert.throws(() => validateRetailerActivationTarget({ disabled: false, customClaims: { retailerId: "retailer_001" } }, "retailer_001"), /RETAILER_NOT_PENDING_ACTIVATION/);
+  assert.throws(() => validateRetailerActivationTarget({ disabled: true, customClaims: { retailerId: "other_001" } }, "retailer_001"), /RETAILER_ID_MISMATCH/);
+});
