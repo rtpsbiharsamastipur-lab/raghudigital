@@ -20,8 +20,19 @@ export function applyWalletMutation(current, command) {
 
   const balancePaise = current.balancePaise ?? 0;
   if (!Number.isSafeInteger(balancePaise) || balancePaise < 0) throw new Error("INVALID_WALLET_STATE");
-  const ledger = Array.isArray(current.ledger) ? current.ledger : [];
-  const keys = current.idempotency || {};
+  // Realtime Database serializes arrays as numeric-key objects. Normalize both
+  // representations before appending so a later transaction never drops history.
+  const ledger = Array.isArray(current.ledger)
+    ? current.ledger
+    : current.ledger && typeof current.ledger === "object"
+      ? Object.entries(current.ledger)
+          .filter(([key, value]) => /^(0|[1-9]\\d*)$/.test(key) && value && typeof value === "object")
+          .sort(([a], [b]) => Number(a) - Number(b))
+          .map(([, value]) => value)
+      : [];
+  const keys = current.idempotency && typeof current.idempotency === "object" && !Array.isArray(current.idempotency)
+    ? current.idempotency
+    : {};
   const fingerprint = [type, amountPaise, referenceId].join(":");
   if (Object.prototype.hasOwnProperty.call(keys, idempotencyKey)) {
     const prior = keys[idempotencyKey];
