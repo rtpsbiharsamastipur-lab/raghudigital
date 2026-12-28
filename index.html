@@ -860,6 +860,27 @@ body{background-image:radial-gradient(ellipse at 5% 3%,rgba(111,93,226,.13),tran
 
 
 
+<style id="raj-admin-nav-left-corner">
+/* Compact left-corner admin navigation; original button actions remain unchanged */
+#userBar{position:relative!important}
+#userBar>div:nth-child(2){
+ position:fixed!important;left:12px!important;top:132px!important;z-index:1200!important;
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;
+ flex-wrap:nowrap!important;gap:8px!important;width:190px!important;max-width:190px!important;
+ padding:12px!important;background:#fff!important;border:1px solid #dce4ee!important;
+ border-radius:13px!important;box-shadow:0 8px 24px rgba(15,23,42,.16)!important
+}
+#userBar>div:nth-child(2) .btn-bar-action,
+#userBar>div:nth-child(2) .wallet-pill{
+ width:100%!important;min-height:39px!important;box-sizing:border-box!important;
+ text-align:left!important;justify-content:flex-start!important;white-space:normal!important;
+ border-radius:8px!important;margin:0!important
+}
+@media(max-width:760px){
+ #userBar>div:nth-child(2){position:relative!important;left:auto!important;top:auto!important;width:100%!important;max-width:none!important;flex-direction:row!important;flex-wrap:wrap!important;margin-top:8px!important}
+ #userBar>div:nth-child(2) .btn-bar-action,#userBar>div:nth-child(2) .wallet-pill{width:auto!important;flex:1 1 135px!important}
+}
+</style>
 </head>
 <body>
 
