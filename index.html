@@ -953,6 +953,7 @@ body.admin-dashboard #adminOfficialAllPortalCard p{color:#b7c7dc!important}
     <div>Dukandar: <strong id="barUserName" style="color: #facc15; font-size: 14px;"></strong> (<span id="barUserPhone"></span>)</div>
     <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
       <button class="btn-bar-action" id="btnAdminHome" onclick="openAdminHomePanel()" style="background:#0f766e;display:none;">🏠 Home</button>
+      <button class="btn-bar-action" id="btnAdminAlarm" onclick="enablePortalAlerts()" style="display:none;background:#b45309;color:#fff;">🔔 Sound ON करें</button>
       <button class="btn-bar-action" id="btnRetailerHome" onclick="openRetailerHomePanel()" style="background:#0f766e;display:none;">🏠 Home</button>
       <button class="btn-bar-action btn-admin-orders" id="btnAdminOrders" onclick="openAdminOrdersPanel()">📦 Orders Desk (<span id="countAdminPending">0</span>)</button>
       <button class="btn-bar-action btn-admin-recharge" id="btnAdminRecharge" onclick="openAdminRechargePanel()">💳 Recharges (<span id="countAdminRech">0</span>)</button>
@@ -2562,24 +2563,21 @@ body.admin-dashboard #adminOfficialAllPortalCard p{color:#b7c7dc!important}
       try {
         var AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) throw new Error('Web Audio is not supported by this browser.');
-        if (!portalAlertAudioContext) portalAlertAudioContext = new AudioCtx();
-        var resumed = portalAlertAudioContext.resume();
-        if (resumed && typeof resumed.then === 'function') {
-          resumed.then(function() {
-            portalAlertAudioUnlocked = true;
-            var btn = document.getElementById('enablePortalAlertsBtn');
-            if (btn) btn.textContent = '🔊 Admin Alarm ON';
-            playPortalAlertSound(true);
-          }).catch(function(err) { console.warn('Could not enable alarm audio:', err); });
-        } else {
+        if (!portalAlertAudioContext || portalAlertAudioContext.state === 'closed') portalAlertAudioContext = new AudioCtx();
+        Promise.resolve(portalAlertAudioContext.resume()).then(function() {
+          if (!portalAlertAudioContext || portalAlertAudioContext.state !== 'running') throw new Error('Audio context did not start');
           portalAlertAudioUnlocked = true;
-          var btn = document.getElementById('enablePortalAlertsBtn');
-          if (btn) btn.textContent = '🔊 Admin Alarm ON';
+          var btn = document.getElementById('btnAdminAlarm');
+          if (btn) { btn.textContent = '🔊 Sound ON'; btn.style.background = '#047857'; }
           playPortalAlertSound(true);
-        }
+        }).catch(function(err) {
+          portalAlertAudioUnlocked = false;
+          console.warn('Could not enable portal alert audio:', err);
+          alert('Sound start nahi hua. Browser site settings mein Sound = Allow karein, phir dobara click karein.');
+        });
       } catch (err) {
         console.warn('Admin alarm audio is unavailable:', err);
-        alert('Browser mein sound enable nahi ho paya. Chrome/Firefox ki site sound permission Allow karein.');
+        alert('Browser mein sound enable nahi ho paya. Site Sound permission Allow karein.');
       }
     }
 
@@ -2622,10 +2620,9 @@ body.admin-dashboard #adminOfficialAllPortalCard p{color:#b7c7dc!important}
     }
 
     function playPortalAlertSound(testOnly) {
-      if (!portalAlertAudioUnlocked || !portalAlertAudioContext) return;
+      if (!portalAlertAudioUnlocked || !portalAlertAudioContext || portalAlertAudioContext.state !== 'running') return;
       try {
         var ctx = portalAlertAudioContext;
-        if (ctx.state === 'suspended') { ctx.resume(); }
         var now = ctx.currentTime;
         [0, 0.22, 0.44].forEach(function(offset, index) {
           var osc = ctx.createOscillator();
@@ -2661,6 +2658,7 @@ body.admin-dashboard #adminOfficialAllPortalCard p{color:#b7c7dc!important}
         document.body.classList.add('admin-dashboard');
         document.body.classList.remove('retailer-dashboard');
         document.getElementById('btnAdminPanel').style.display = 'inline-block';
+        document.getElementById('btnAdminAlarm').style.display = 'inline-block';
         document.getElementById('btnAdminHome').style.display = 'inline-block';
         document.getElementById('btnRetailerHome').style.display = 'none';
         document.getElementById('btnAdminOrders').style.display = 'inline-block';
@@ -2675,6 +2673,7 @@ body.admin-dashboard #adminOfficialAllPortalCard p{color:#b7c7dc!important}
         document.body.classList.remove('admin-dashboard');
         document.body.classList.add('retailer-dashboard');
         document.getElementById('btnAdminPanel').style.display = 'none';
+        document.getElementById('btnAdminAlarm').style.display = 'none';
         document.getElementById('btnAdminHome').style.display = 'none';
         document.getElementById('btnRetailerHome').style.display = 'inline-block';
         document.getElementById('btnAdminOrders').style.display = 'none';
