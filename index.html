@@ -1974,9 +1974,30 @@ body.admin-dashboard #adminOfficialAllPortalCard p{color:#b7c7dc!important}
           if (!serviceDeepLink) showLoginSuccess();
           handleServicePageDeepLink();
         } else {
+          // Clean unauthenticated landing state: never show a stale dashboard bar.
+          activeUser = null;
+          document.body.classList.remove('admin-dashboard','retailer-dashboard');
+          var staleBar = document.getElementById('userBar');
+          var staleDashboard = document.getElementById('dashboardView');
+          var staleNotice = document.getElementById('adminNoticeAlert');
+          var staleSidebar = document.getElementById('retailerSidebar');
+          if (staleBar) staleBar.style.display = 'none';
+          if (staleDashboard) staleDashboard.style.display = 'none';
+          if (staleNotice) staleNotice.style.display = 'none';
+          if (staleSidebar) staleSidebar.style.display = 'none';
           showRegister(false);
         }
       } catch(e) {
+        activeUser = null;
+        document.body.classList.remove('admin-dashboard','retailer-dashboard');
+        var staleBar = document.getElementById('userBar');
+        var staleDashboard = document.getElementById('dashboardView');
+        var staleNotice = document.getElementById('adminNoticeAlert');
+        var staleSidebar = document.getElementById('retailerSidebar');
+        if (staleBar) staleBar.style.display = 'none';
+        if (staleDashboard) staleDashboard.style.display = 'none';
+        if (staleNotice) staleNotice.style.display = 'none';
+        if (staleSidebar) staleSidebar.style.display = 'none';
         showRegister(false);
       }
 
