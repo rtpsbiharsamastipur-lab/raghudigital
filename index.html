@@ -2002,7 +2002,7 @@ body.admin-dashboard #adminOfficialAllPortalCard p{color:#b7c7dc!important}
       }
 
       // Refresh alerts every 60 seconds; the Admin alarm is enabled with the button after login.
-      setInterval(syncPortalState, 60000);
+      setInterval(syncPortalState, 10000);
     });
 
     var loginConfirmationResult = null;
@@ -2641,8 +2641,13 @@ body.admin-dashboard #adminOfficialAllPortalCard p{color:#b7c7dc!important}
     }
 
     function playPortalAlertSound(testOnly) {
-      if (!portalAlertAudioUnlocked || !portalAlertAudioContext || portalAlertAudioContext.state !== 'running') return;
+      if (!portalAlertAudioUnlocked || !portalAlertAudioContext) return;
       try {
+        if (portalAlertAudioContext.state === 'suspended') {
+          portalAlertAudioContext.resume().catch(function(err) { console.warn('Alarm resume failed:', err); });
+          return;
+        }
+        if (portalAlertAudioContext.state !== 'running') return;
         var ctx = portalAlertAudioContext;
         var now = ctx.currentTime;
         [0, 0.22, 0.44].forEach(function(offset, index) {
