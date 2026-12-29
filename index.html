@@ -2036,7 +2036,7 @@ body.retailer-dashboard .main-wrap{max-width:none!important;margin:22px 22px 22p
         showRegister(false);
       }
 
-      // Refresh alerts every 60 seconds; the Admin alarm is enabled with the button after login.
+      // Refresh pending orders and recharge requests every 10 seconds; Admin must unlock sound once after login.
       setInterval(syncPortalState, 10000);
     });
 
@@ -2679,7 +2679,14 @@ body.retailer-dashboard .main-wrap{max-width:none!important;margin:22px 22px 22p
       if (!portalAlertAudioUnlocked || !portalAlertAudioContext) return;
       try {
         if (portalAlertAudioContext.state === 'suspended') {
-          portalAlertAudioContext.resume().catch(function(err) { console.warn('Alarm resume failed:', err); });
+          // A notification may arrive while the tab is backgrounded. Resume first,
+          // then replay the alert; returning here silently dropped that alarm.
+          portalAlertAudioContext.resume().then(function() {
+            if (portalAlertAudioUnlocked && portalAlertAudioContext &&
+                portalAlertAudioContext.state === 'running') {
+              playPortalAlertSound(testOnly);
+            }
+          }).catch(function(err) { console.warn('Alarm resume failed:', err); });
           return;
         }
         if (portalAlertAudioContext.state !== 'running') return;
