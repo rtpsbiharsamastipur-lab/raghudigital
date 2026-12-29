@@ -860,30 +860,7 @@ body{background-image:radial-gradient(ellipse at 5% 3%,rgba(111,93,226,.13),tran
 
 
 
-<style id="raj-admin-nav-left-corner">
-/* Admin navigation: anchored at left with a reserved content gutter */
-#userBar{position:relative!important}
-#userBar>div:nth-child(2){
- position:fixed!important;left:12px!important;top:245px!important;z-index:1200!important;
- display:flex!important;flex-direction:column!important;align-items:stretch!important;
- flex-wrap:nowrap!important;gap:8px!important;width:180px!important;max-width:180px!important;
- padding:11px!important;background:#fff!important;border:1px solid #dce4ee!important;
- border-radius:13px!important;box-shadow:0 8px 24px rgba(15,23,42,.14)!important
-}
-#userBar>div:nth-child(2) .btn-bar-action,
-#userBar>div:nth-child(2) .wallet-pill{
- display:flex!important;align-items:center!important;justify-content:flex-start!important;
- width:100%!important;min-height:40px!important;box-sizing:border-box!important;
- text-align:left!important;white-space:normal!important;border-radius:9px!important;
- padding:9px 11px!important;margin:0!important;font-size:12px!important
-}
-.main-wrap{max-width:none!important;width:auto!important;margin:24px 24px 24px 208px!important}
-@media(max-width:760px){
- #userBar>div:nth-child(2){position:relative!important;left:auto!important;top:auto!important;width:100%!important;max-width:none!important;flex-direction:row!important;flex-wrap:wrap!important;margin:10px 0!important}
- #userBar>div:nth-child(2) .btn-bar-action,#userBar>div:nth-child(2) .wallet-pill{width:auto!important;flex:1 1 135px!important}
- .main-wrap{width:auto!important;margin:14px 10px!important}
-}
-</style>
+
 <style id="raj-master-admin-premium-dashboard">
 /* Master Admin visual-only dark control-center theme */
 body.admin-dashboard{background:#0b1426!important;color:#e5edf8!important}
@@ -990,15 +967,6 @@ body.admin-dashboard #adminOfficialAllPortalCard p{color:#b7c7dc!important}
 
   <nav id="retailerSidebar" aria-label="Retailer navigation">
     <div class="retailer-side-brand">⚡ RAGHU BABA<small>ONLINE SERVICE</small></div>
-<div class="admin-side-brand">👑 MASTER ADMIN PANEL</div>
-<button class="admin-side-link" onclick="openAdminHomePanel()">🏠 Master Admin Home</button>
-<button class="admin-side-link" onclick="openAdminOrdersPanel()">📦 Orders Desk</button>
-<button class="admin-side-link" onclick="openAdminRechargePanel()">💳 Recharges Desk</button>
-<button class="admin-side-link" onclick="openAdminPanel()">👥 Retailer Management</button>
-<button class="admin-side-link" onclick="openAdminLedgerPanel()">📊 Din Bhar Ka Khata</button>
-<button class="admin-side-link" onclick="openAdminMonthlyReport()">📅 Monthly Retailer Report</button>
-<button class="admin-side-link" onclick="openOfficialAllPortal()">🌐 All Portals</button>
-<button class="admin-side-link" onclick="doLogout()">↪ Logout</button>
     <button class="retailer-side-link" onclick="openRetailerHomePanel()">🏠 Dashboard</button>
     <button class="retailer-side-link" onclick="openRetailerServicesPanel()">🧾 Digital Services</button>
     <button class="retailer-side-link" onclick="openRetailerOrdersPanel()">📑 My Orders</button>
