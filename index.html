@@ -2679,8 +2679,6 @@ body.retailer-dashboard .main-wrap{max-width:none!important;margin:22px 22px 22p
       if (!portalAlertAudioUnlocked || !portalAlertAudioContext) return;
       try {
         if (portalAlertAudioContext.state === 'suspended') {
-          // A notification may arrive while the tab is backgrounded. Resume first,
-          // then replay the alert; returning here silently dropped that alarm.
           portalAlertAudioContext.resume().then(function() {
             if (portalAlertAudioUnlocked && portalAlertAudioContext &&
                 portalAlertAudioContext.state === 'running') {
@@ -2692,16 +2690,17 @@ body.retailer-dashboard .main-wrap{max-width:none!important;margin:22px 22px 22p
         if (portalAlertAudioContext.state !== 'running') return;
         var ctx = portalAlertAudioContext;
         var now = ctx.currentTime;
-        [0, 0.22, 0.44].forEach(function(offset, index) {
+        // Friendly mobile-message style: two short, bright notification notes.
+        [{ offset: 0, frequency: 880 }, { offset: 0.16, frequency: 1320 }].forEach(function(note) {
           var osc = ctx.createOscillator();
           var gain = ctx.createGain();
           osc.type = 'sine';
-          osc.frequency.value = index === 1 ? 1046 : 880;
-          gain.gain.setValueAtTime(0.0001, now + offset);
-          gain.gain.exponentialRampToValueAtTime(4.75, now + offset + 0.025);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.18);
+          osc.frequency.setValueAtTime(note.frequency, now + note.offset);
+          gain.gain.setValueAtTime(0.0001, now + note.offset);
+          gain.gain.exponentialRampToValueAtTime(0.7, now + note.offset + 0.018);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + note.offset + 0.22);
           osc.connect(gain); gain.connect(ctx.destination);
-          osc.start(now + offset); osc.stop(now + offset + 0.19);
+          osc.start(now + note.offset); osc.stop(now + note.offset + 0.23);
         });
       } catch (err) { console.warn('Admin alarm playback failed:', err); }
     }
